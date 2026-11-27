@@ -43,15 +43,17 @@
   function createTapestry(canvas) {
     const ctx = canvas.getContext("2d", { alpha: false });
     const silkTile = makeSilkPattern();
-    let silkPattern = null;
+    let staticOverlay = null;
     const reducedMotion = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let w = window.innerWidth;
     let h = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Soft woven silk backdrop renders smoothly at 1x CSS resolution (4x fewer pixels on Retina)
+    const dpr = 1;
+    const MIN_FRAME_MS = 33; // ~30 fps serene tapestry cadence
 
     // Subtle floating dust motes / nakshatra sparks on the tapestry
-    const sparks = Array.from({ length: 42 }, (_, i) => ({
+    const sparks = Array.from({ length: 30 }, (_, i) => ({
       x: ((i * 73) % 100) / 100,
       y: ((i * 37) % 100) / 100,
       r: 0.7 + (i % 4) * 0.45,
@@ -62,11 +64,14 @@
     const ripples = [];
     const filaments = [];
     const beats = [];
+    let ribbonXs = [];
+    let ribbonYs = [];
 
     const state = {
       celestial: "night-arch",
       swaraCount: 7,
       notes: [0, 2, 4, 6, 7, 9, 11],
+      noteSet: new Set([0, 2, 4, 6, 7, 9, 11]),
       vadi: 4,
       samvadi: 11,
       activeSwara: 0,
@@ -97,24 +102,46 @@
       state.dstPal[k] = hexToRgb(defaultPal[k]);
     });
 
+    function buildStaticOverlay() {
+      const off = document.createElement("canvas");
+      off.width = Math.max(1, w);
+      off.height = Math.max(1, h);
+      const g = off.getContext("2d");
+      const pat = g.createPattern(silkTile, "repeat");
+      if (pat) {
+        g.fillStyle = pat;
+        g.fillRect(0, 0, w, h);
+      }
+      const vig = g.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.38, w * 0.5, h * 0.5, Math.max(w, h) * 0.82);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(4,4,10,0.48)");
+      g.fillStyle = vig;
+      g.fillRect(0, 0, w, h);
+      staticOverlay = off;
+    }
+
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      w = Math.max(1, window.innerWidth);
+      h = Math.max(1, window.innerHeight);
       canvas.width = Math.max(1, Math.floor(w * dpr));
       canvas.height = Math.max(1, Math.floor(h * dpr));
       canvas.style.width = w + "px";
       canvas.style.height = h + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      silkPattern = ctx.createPattern(silkTile, "repeat");
+      buildStaticOverlay();
     }
     resize();
-    window.addEventListener("resize", resize);
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 120);
+    });
 
     function setRaga(raga, prahar) {
       if (!raga) return;
       if (prahar && prahar.celestial) state.celestial = prahar.celestial;
       state.notes = Array.isArray(raga.notes) ? raga.notes : state.notes;
+      state.noteSet = new Set(state.notes);
       state.swaraCount = Math.max(5, Math.min(8, state.notes.length));
       state.vadi = typeof raga.vadi === "number" ? raga.vadi : 4;
       state.samvadi = typeof raga.samvadi === "number" ? raga.samvadi : 0;
@@ -278,47 +305,56 @@
     function drawRibbons(t, pal) {
       const flowSpeed = (reducedMotion ? 0.12 : 0.38) * (0.65 + (state.bpm / 140) * 0.65) * (state.playing ? 1 : 0.35);
       const ampScale = 1 + state.melodyEnergy * 0.45 + state.droneEnergy * 0.3;
+      const step = 36;
+      const bandDepth = Math.min(h * 0.24, 190);
 
       ctx.save();
-      const ribbonCount = 6;
+      const ribbonCount = 4;
       for (let i = 0; i < ribbonCount; i++) {
-        const yBase = h * (0.16 + i * 0.135);
-        const amp = (18 + i * 7) * ampScale;
-        const freq = 0.0022 + i * 0.00045;
-        const phase = t * flowSpeed * (i % 2 === 0 ? 1 : -0.78) + i * 1.15;
+        const yBase = h * (0.18 + i * 0.19);
+        const amp = (20 + i * 8) * ampScale;
+        const freq = 0.0022 + i * 0.00055;
+        const phase = t * flowSpeed * (i % 2 === 0 ? 1 : -0.78) + i * 1.25;
         const color = i % 2 === 0 ? pal.silkA : pal.silkB;
 
-        const g = ctx.createLinearGradient(0, yBase - amp * 2, w, yBase + amp * 2);
-        g.addColorStop(0, rgba(color, 0.02));
-        g.addColorStop(0.5, rgba(color, 0.13 + state.droneEnergy * 0.07));
-        g.addColorStop(1, rgba(pal.glow, 0.04));
+        // Compute crest points once and reuse for both bounded silk band fill and zari selvedge stroke
+        let count = 0;
+        for (let x = 0; x <= w + step; x += step) {
+          const cx = x > w ? w : x;
+          ribbonXs[count] = cx;
+          ribbonYs[count] =
+            yBase +
+            Math.sin(cx * freq + phase) * amp +
+            Math.cos(cx * freq * 0.55 - phase * 0.7) * (amp * 0.42);
+          count++;
+          if (cx === w) break;
+        }
+
+        const g = ctx.createLinearGradient(0, yBase - amp, 0, yBase + bandDepth);
+        g.addColorStop(0, rgba(color, 0.15 + state.droneEnergy * 0.07));
+        g.addColorStop(0.55, rgba(i % 2 === 0 ? pal.glow : color, 0.065));
+        g.addColorStop(1, "rgba(0,0,0,0)");
 
         ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (let x = 0; x <= w; x += 28) {
-          const y =
-            yBase +
-            Math.sin(x * freq + phase) * amp +
-            Math.cos(x * freq * 0.55 - phase * 0.7) * (amp * 0.42);
-          ctx.lineTo(x, y);
+        ctx.moveTo(ribbonXs[0], ribbonYs[0]);
+        for (let k = 1; k < count; k++) {
+          ctx.lineTo(ribbonXs[k], ribbonYs[k]);
         }
-        ctx.lineTo(w, h);
+        for (let k = count - 1; k >= 0; k--) {
+          ctx.lineTo(ribbonXs[k], ribbonYs[k] + bandDepth);
+        }
         ctx.closePath();
         ctx.fillStyle = g;
         ctx.fill();
 
         // Fine zari selvedge crest along each silk fold
         ctx.beginPath();
-        for (let x = 0; x <= w; x += 24) {
-          const y =
-            yBase +
-            Math.sin(x * freq + phase) * amp +
-            Math.cos(x * freq * 0.55 - phase * 0.7) * (amp * 0.42);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        ctx.moveTo(ribbonXs[0], ribbonYs[0]);
+        for (let k = 1; k < count; k++) {
+          ctx.lineTo(ribbonXs[k], ribbonYs[k]);
         }
-        ctx.strokeStyle = rgba(pal.zari, 0.09 + (i === 2 ? state.melodyEnergy * 0.14 : 0));
-        ctx.lineWidth = i === 2 ? 1.3 : 0.85;
+        ctx.strokeStyle = rgba(pal.zari, 0.095 + (i === 1 ? state.melodyEnergy * 0.14 : 0));
+        ctx.lineWidth = i === 1 ? 1.3 : 0.85;
         ctx.stroke();
       }
       ctx.restore();
@@ -345,25 +381,25 @@
       ctx.arc(0, 0, glowR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rotating lotus zari petals shaped to raga jati
+      // Rotating lotus zari petals shaped to raga jati (incremental rotation avoids per-petal save/restore)
       ctx.save();
       ctx.rotate(rot);
+      const petalStep = (Math.PI * 2) / petals;
+      const pWid = baseR * (0.24 * (12 / petals));
+      const fillEven = rgba(pal.silkA, 0.065);
+      const fillOdd = rgba(pal.zari, 0.045);
+      ctx.strokeStyle = rgba(pal.zari, 0.16);
+      ctx.lineWidth = 0.8;
       for (let i = 0; i < petals; i++) {
-        const a = (i / petals) * Math.PI * 2;
-        ctx.save();
-        ctx.rotate(a);
         ctx.beginPath();
         const pLen = baseR * (1.18 + 0.05 * Math.sin(t * 1.1 + i));
-        const pWid = baseR * (0.24 * (12 / petals));
         ctx.moveTo(baseR * 0.38, 0);
         ctx.quadraticCurveTo(baseR * 0.82, -pWid, pLen, 0);
         ctx.quadraticCurveTo(baseR * 0.82, pWid, baseR * 0.38, 0);
-        ctx.fillStyle = rgba(i % 2 === 0 ? pal.silkA : pal.zari, i % 2 === 0 ? 0.065 : 0.045);
+        ctx.fillStyle = i % 2 === 0 ? fillEven : fillOdd;
         ctx.fill();
-        ctx.strokeStyle = rgba(pal.zari, 0.16);
-        ctx.lineWidth = 0.8;
         ctx.stroke();
-        ctx.restore();
+        ctx.rotate(petalStep);
       }
       ctx.restore();
 
@@ -379,8 +415,8 @@
       ctx.arc(0, 0, baseR * 1.28, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 12 Swara station jewels on the mandala perimeter
-      const noteSet = new Set(state.notes);
+      // 12 Swara station jewels on the mandala perimeter (cached noteSet)
+      const noteSet = state.noteSet;
       for (let st = 0; st < 12; st++) {
         const ang = swaraAngle(st);
         const sx = Math.cos(ang) * baseR;
@@ -473,10 +509,17 @@
       }
     }
 
-    let lastNow = performance.now();
+    let rafId = null;
+    let lastDrawNow = 0;
     function frame(now) {
-      const dt = Math.min(0.08, Math.max(0.001, (now - lastNow) / 1000));
-      lastNow = now;
+      rafId = null;
+      if (document.hidden) return;
+      if (lastDrawNow && now - lastDrawNow < MIN_FRAME_MS) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      const dt = lastDrawNow ? Math.min(0.1, Math.max(0.001, (now - lastDrawNow) / 1000)) : 0.033;
+      lastDrawNow = now;
       const t = now / 1000;
 
       // Smooth crossfade toward target Ragamala palette
@@ -512,25 +555,29 @@
       drawLotusMandala(t, pal);
       drawEvents(dt, pal);
 
-      // Woven Banarasi silk grain overlay
-      if (silkPattern) {
-        ctx.save();
-        ctx.fillStyle = silkPattern;
-        ctx.fillRect(0, 0, w, h);
-        ctx.restore();
+      // Pre-baked Banarasi silk weave grain + vignette frame (single composite pass)
+      if (staticOverlay) {
+        ctx.drawImage(staticOverlay, 0, 0, w, h);
       }
 
-      // Vignette frame
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.38, w * 0.5, h * 0.5, Math.max(w, h) * 0.82);
-      vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(4,4,10,0.48)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, w, h);
-
-      requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(frame);
     }
 
-    requestAnimationFrame(frame);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        lastDrawNow = 0;
+        if (rafId === null) rafId = requestAnimationFrame(frame);
+      }
+    });
+
+    if (!document.hidden) {
+      rafId = requestAnimationFrame(frame);
+    }
 
     return {
       setRaga,

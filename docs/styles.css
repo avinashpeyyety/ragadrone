@@ -60,12 +60,11 @@ canvas#tapestry {
   gap: 12px;
   min-height: 62px;
   padding: 10px 16px;
-  background: rgba(16, 10, 7, 0.68);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(16, 10, 7, 0.88);
   border: 1px solid var(--wood-edge);
   border-radius: 14px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  contain: layout style;
 }
 
 .brand-lockup {
@@ -233,9 +232,7 @@ canvas#tapestry {
 .sitar-instrument {
   background:
     radial-gradient(ellipse 110% 80% at 30% 60%, rgba(110, 58, 25, 0.28), transparent 70%),
-    linear-gradient(165deg, rgba(44, 23, 12, 0.88) 0%, rgba(22, 11, 6, 0.92) 60%, rgba(16, 8, 4, 0.95) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+    linear-gradient(165deg, rgba(44, 23, 12, 0.93) 0%, rgba(22, 11, 6, 0.96) 60%, rgba(16, 8, 4, 0.98) 100%);
   border: 1px solid rgba(234, 185, 95, 0.34);
   border-radius: 22px;
   padding: 14px 16px 16px;
@@ -246,6 +243,7 @@ canvas#tapestry {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  contain: layout style paint;
 }
 
 /* ─── Upper Pegbox: 4 Khunti Tuning Pegs ────────────────────────────────── */
@@ -891,9 +889,7 @@ canvas#tapestry {
 }
 
 .wood-card {
-  background: linear-gradient(165deg, rgba(42, 22, 11, 0.88), rgba(18, 9, 4, 0.94));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(165deg, rgba(42, 22, 11, 0.93), rgba(18, 9, 4, 0.97));
   border: 1px solid rgba(234, 185, 95, 0.3);
   border-radius: 18px;
   padding: 14px;
@@ -901,6 +897,7 @@ canvas#tapestry {
   min-width: 0;
   width: 100%;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .card-head {
@@ -1255,12 +1252,11 @@ canvas#tapestry {
 
 /* ─── Bottom Manka Grammar Drawer ───────────────────────────────────────── */
 .manka-drawer {
-  background: rgba(16, 10, 7, 0.74);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(16, 10, 7, 0.9);
   border: 1px solid rgba(234, 185, 95, 0.25);
   border-radius: 14px;
   padding: 10px 16px;
+  contain: layout style paint;
 }
 
 .manka-drawer summary {
