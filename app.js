@@ -873,6 +873,9 @@
   }
 
   // ─── Full UI Sync ──────────────────────────────────────────────────────────
+  const SAMAY_AUTO_LABEL = "SAMAY AUTO · SYNCED";
+  const SAMAY_ADHOC_LABEL = "AD-HOC · RETURN TO SAMAY";
+
   function layaDescriptor(bpm) {
     if (bpm < 64) return "Ati-Vilambit";
     if (bpm < 84) return "Vilambit";
@@ -895,7 +898,7 @@
 
     samayBtn.classList.toggle("is-auto", state.samayAuto);
     samayBtn.classList.toggle("is-adhoc", !state.samayAuto);
-    samayLabel.textContent = state.samayAuto ? "SAMAY AUTO" : "AD-HOC · RETURN TO SAMAY";
+    samayLabel.textContent = state.samayAuto ? SAMAY_AUTO_LABEL : SAMAY_ADHOC_LABEL;
 
     audioChip.classList.toggle("is-live", state.audioAwake && state.playing);
     audioChipText.textContent = !state.audioAwake ? "Awaken Sound" : state.playing ? "Sound Live" : "Paused";
@@ -1064,7 +1067,7 @@
       state.samayAuto = false;
       samayBtn.classList.remove("is-auto");
       samayBtn.classList.add("is-adhoc");
-      samayLabel.textContent = "AD-HOC · RETURN TO SAMAY";
+      samayLabel.textContent = SAMAY_ADHOC_LABEL;
     }
   }
 

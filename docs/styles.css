@@ -54,10 +54,11 @@ canvas#tapestry {
 /* ─── Top Luminous Atelier Header ───────────────────────────────────────── */
 .atelier-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 62px;
   padding: 10px 16px;
   background: rgba(16, 10, 7, 0.68);
   backdrop-filter: blur(14px);
@@ -71,6 +72,8 @@ canvas#tapestry {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .brand-seal {
@@ -115,24 +118,33 @@ canvas#tapestry {
 
 .atelier-status {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
+  flex-shrink: 0;
   gap: 8px;
 }
 
 .clock-pill, .samay-pill, .audio-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   gap: 7px;
   height: 34px;
   padding: 0 12px;
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   border: 1px solid rgba(234, 185, 95, 0.3);
   background: rgba(24, 14, 9, 0.75);
   color: var(--ivory);
   white-space: nowrap;
+}
+
+.clock-pill {
+  min-width: 224px;
 }
 
 .clock-dot {
@@ -141,15 +153,24 @@ canvas#tapestry {
   border-radius: 50%;
   background: var(--gold);
   box-shadow: 0 0 8px var(--gold);
+  flex-shrink: 0;
 }
 
 .sep { opacity: 0.45; }
 
 .samay-pill {
+  width: 224px;
+  flex: 0 0 224px;
+  padding: 0 10px;
+  font-size: 0.74rem;
+  letter-spacing: 0.025em;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
-.samay-pill:hover { transform: translateY(-1px); border-color: var(--gold-bright); }
+.samay-pill:hover {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 12px rgba(234, 185, 95, 0.22);
+}
 .samay-pill.is-auto {
   border-color: rgba(234, 185, 95, 0.55);
   background: rgba(65, 42, 16, 0.65);
@@ -166,13 +187,18 @@ canvas#tapestry {
   height: 7px;
   border-radius: 50%;
   background: currentColor;
+  flex-shrink: 0;
   animation: pulseSoft 2.4s ease-in-out infinite;
 }
 
 .audio-pill {
+  width: 132px;
+  flex: 0 0 132px;
+  padding: 0 10px;
+  font-size: 0.76rem;
   cursor: pointer;
   border-color: rgba(234, 185, 95, 0.45);
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .audio-pill.is-live {
   background: linear-gradient(135deg, rgba(164, 114, 34, 0.55), rgba(84, 52, 15, 0.75));
@@ -183,6 +209,7 @@ canvas#tapestry {
   height: 7px;
   border-radius: 50%;
   background: #8c7b60;
+  flex-shrink: 0;
 }
 .audio-pill.is-live .audio-led {
   background: #6ee7b7;
@@ -1295,6 +1322,18 @@ canvas#tapestry {
 .manka-v a { color: var(--gold-bright); }
 
 /* ─── Responsive Design (Tablet & Mobile 390x844) ───────────────────────── */
+@media (max-width: 1140px) {
+  .atelier-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .atelier-status {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
+
 @media (max-width: 1060px) {
   .concert-stage {
     grid-template-columns: 1fr;
@@ -1304,6 +1343,25 @@ canvas#tapestry {
 @media (max-width: 720px) {
   .console-shell { padding: 10px 10px 22px; gap: 10px; }
   .atelier-bar { padding: 10px 12px; }
+  .atelier-status {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  .clock-pill {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+  .samay-pill,
+  .audio-pill {
+    width: 100%;
+    flex: none;
+    padding: 0 8px;
+    font-size: 0.69rem;
+    letter-spacing: 0.015em;
+  }
   .brand-title { font-size: 1.25rem; }
   .khunti-rack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .parda-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
