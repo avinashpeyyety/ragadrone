@@ -24,10 +24,10 @@
     "5 · Expressive Gat",
   ];
   const VOICES = [
-    { id: "sitar", name: "Sitar / Veena", harmonicity: 2.5, modIdx: 5.5, attack: 0.015, decay: 0.35, sustain: 0.25, release: 2.1, portamento: 0.11, cutoff: 2600 },
-    { id: "bansuri", name: "Bansuri Flute", harmonicity: 1.0, modIdx: 1.4, attack: 0.16, decay: 0.22, sustain: 0.78, release: 1.3, portamento: 0.2, cutoff: 1750 },
-    { id: "esraj", name: "Esraj Bowed", harmonicity: 1.5, modIdx: 2.8, attack: 0.22, decay: 0.28, sustain: 0.72, release: 1.5, portamento: 0.24, cutoff: 1450 },
-    { id: "harmonium", name: "Harmonium", harmonicity: 2.0, modIdx: 3.4, attack: 0.06, decay: 0.2, sustain: 0.68, release: 1.25, portamento: 0.04, cutoff: 1850 },
+    { id: "sitar", name: "Sitar / Veena", harmonicity: 2.5, modIdx: 5.5, attack: 0.015, decay: 0.42, sustain: 0.48, release: 2.1, portamento: 0.11, cutoff: 3400 },
+    { id: "bansuri", name: "Bansuri Flute", harmonicity: 1.0, modIdx: 1.4, attack: 0.14, decay: 0.22, sustain: 0.82, release: 1.3, portamento: 0.2, cutoff: 2100 },
+    { id: "esraj", name: "Esraj Bowed", harmonicity: 1.5, modIdx: 2.8, attack: 0.2, decay: 0.28, sustain: 0.78, release: 1.5, portamento: 0.24, cutoff: 1950 },
+    { id: "harmonium", name: "Harmonium", harmonicity: 2.0, modIdx: 3.4, attack: 0.05, decay: 0.2, sustain: 0.75, release: 1.25, portamento: 0.04, cutoff: 2300 },
   ];
   const TABLA_EXPRESSION_HINTS = [
     { short: "Theka", desc: "Steady theka" },
@@ -61,7 +61,7 @@
     droneOn: true,
     ragaOn: true,
     tablaOn: true,
-    droneVol: 44,
+    droneVol: 62,
     loopVol: 85,
     tablaVol: 68,
     tablaDynamic: true,
@@ -82,10 +82,11 @@
 
   // Audio Graph Handles
   let masterGain, reverb, droneGain, loopGain, tablaGain;
-  let dronePadSynth, dronePadFilter, tanpuraPluck, tanpuraFilter;
+  let dronePadOscs = [], dronePadEnv, dronePadFilter, tanpuraStrings = [], tanpuraFilter;
   let melodySynth, melodyFilter, andolanLfo;
   let bayan, dayan, tik, tablaSeq = null;
   let soundFadeTimeout = null;
+  let ensureAudioPromise = null;
 
   // Tapestry Instance
   const tapestry = RagaTapestry.create(document.getElementById("tapestry"));
@@ -279,95 +280,132 @@
   }
 
   // ─── Tone.js Classical Synthesis Engine ─────────────────────────────────────
+  async function resumeAudioContext() {
+    if (typeof Tone === "undefined") return false;
+    try {
+      const startP = Tone.start();
+      if (Tone.context && Tone.context.rawContext && Tone.context.rawContext.state !== "running") {
+        Tone.context.rawContext.resume().catch(() => {});
+      }
+      await Promise.race([startP, new Promise((r) => setTimeout(r, 1200))]);
+    } catch {}
+    return Boolean(Tone.context && Tone.context.state === "running");
+  }
+
   async function ensureAudio() {
     if (typeof Tone === "undefined") return false;
-    await Tone.start();
-    if (state.audioReady) {
-      state.audioAwake = Tone.context.state === "running";
-      return state.audioAwake;
+    const running = await resumeAudioContext();
+    if (!running) {
+      state.audioAwake = false;
+      return false;
     }
+    if (state.audioReady) {
+      state.audioAwake = true;
+      return true;
+    }
+    if (ensureAudioPromise) return ensureAudioPromise;
 
-    masterGain = new Tone.Gain(0).toDestination();
-    reverb = new Tone.Reverb({ decay: 5.5, preDelay: 0.04, wet: 0.28 }).connect(masterGain);
-    await reverb.generate();
+    ensureAudioPromise = (async () => {
+      try {
+        const limiter = new Tone.Limiter(-2.5).toDestination();
+        masterGain = new Tone.Gain(state.playing ? 0.72 : 0).connect(limiter);
 
-    droneGain = new Tone.Gain(0).connect(reverb);
-    loopGain = new Tone.Gain(0).connect(reverb);
-    tablaGain = new Tone.Gain(0).connect(reverb);
+        // Parallel reverb send so dry output speaks immediately without waiting for convolver IR generation
+        const reverbSend = new Tone.Gain(0.24);
+        reverb = new Tone.Reverb({ decay: 3.2, preDelay: 0.03, wet: 1 }).connect(masterGain);
+        reverbSend.connect(reverb);
+        if (reverb.ready && typeof reverb.ready.catch === "function") {
+          reverb.ready.catch(() => {});
+        }
 
-    // 1. Warm Miraj Tanpura Bed + Cyclic 4-String Pluck
-    dronePadFilter = new Tone.Filter({ frequency: 720, type: "lowpass", rolloff: -24, Q: 1.4 }).connect(droneGain);
-    const padChorus = new Tone.Chorus({ frequency: 0.7, delayTime: 5.2, depth: 0.4, wet: 0.35 }).start().connect(dronePadFilter);
-    dronePadSynth = new Tone.PolySynth(Tone.AMSynth, {
-      harmonicity: 1.5,
-      oscillator: { type: "sawtooth" },
-      envelope: { attack: 2.2, decay: 0.4, sustain: 0.92, release: 3.5 },
-      modulation: { type: "sine" },
-      modulationEnvelope: { attack: 0.3, decay: 0.3, sustain: 0.5, release: 1.0 },
-      volume: -14,
-    }).connect(padChorus);
+        droneGain = new Tone.Gain(0).connect(masterGain);
+        loopGain = new Tone.Gain(0).connect(masterGain);
+        tablaGain = new Tone.Gain(0).connect(masterGain);
+        droneGain.connect(reverbSend);
+        loopGain.connect(reverbSend);
+        tablaGain.connect(reverbSend);
 
-    tanpuraFilter = new Tone.Filter({ frequency: 1450, type: "lowpass", rolloff: -12, Q: 2.2 }).connect(droneGain);
-    const jivariPeak = new Tone.Filter({ frequency: 920, type: "bandpass", Q: 1.1 }).connect(tanpuraFilter);
-    tanpuraPluck = new Tone.PolySynth(Tone.FMSynth, {
-      harmonicity: 2.0,
-      modulationIndex: 3.8,
-      oscillator: { type: "triangle" },
-      envelope: { attack: 0.02, decay: 1.6, sustain: 0.22, release: 3.2 },
-      modulation: { type: "sine" },
-      modulationEnvelope: { attack: 0.01, decay: 0.9, sustain: 0.15, release: 1.8 },
-      volume: -7,
-    }).connect(tanpuraFilter);
-    tanpuraPluck.connect(jivariPeak);
+        // 1. Persistent Miraj Tanpura Drone Bed (4 fixed oscillators — zero PolySynth GC/reallocation)
+        dronePadFilter = new Tone.Filter({ frequency: 1180, type: "lowpass", rolloff: -24, Q: 1.4 }).connect(droneGain);
+        const padChorus = new Tone.Chorus({ frequency: 0.7, delayTime: 5.2, depth: 0.4, wet: 0.35 }).start().connect(dronePadFilter);
+        dronePadEnv = new Tone.Gain(0).connect(padChorus);
+        const rInit = currentRaga();
+        const initPadFreqs = [
+          { hz: noteFreq(0, 0), detune: 0 },
+          { hz: noteFreq(0, 0), detune: 5 },
+          { hz: noteFreq(rInit.droneString, 0), detune: -3 },
+          { hz: noteFreq(0, 12), detune: 4 },
+        ];
+        dronePadOscs = initPadFreqs.map(({ hz, detune }) =>
+          new Tone.Oscillator({ frequency: hz, type: "sawtooth", detune, volume: -14 }).connect(dronePadEnv).start()
+        );
 
-    // 2. Expressive Monophonic Melodic Voice (supports meend portamento + andolan)
-    melodyFilter = new Tone.Filter({ frequency: 2200, type: "lowpass", rolloff: -24, Q: 1.6 }).connect(loopGain);
-    const melChorus = new Tone.Chorus({ frequency: 1.1, delayTime: 3.8, depth: 0.25, wet: 0.18 }).start().connect(melodyFilter);
-    melodySynth = new Tone.MonoSynth({
-      oscillator: { type: "sawtooth" },
-      filter: { Q: 2.0, type: "lowpass", rolloff: -12 },
-      envelope: { attack: 0.03, decay: 0.32, sustain: 0.45, release: 1.6 },
-      filterEnvelope: { attack: 0.02, decay: 0.38, sustain: 0.4, release: 1.1, baseFrequency: 320, octaves: 2.8 },
-      portamento: 0.12,
-      volume: -4,
-    }).connect(melChorus);
+        // 4 Dedicated Physical Tanpura Pluck Strings (zero PolySynth voice churn)
+        tanpuraFilter = new Tone.Filter({ frequency: 2100, type: "lowpass", rolloff: -12, Q: 2.2 }).connect(droneGain);
+        const jivariPeak = new Tone.Filter({ frequency: 920, type: "bandpass", Q: 1.1 }).connect(tanpuraFilter);
+        tanpuraStrings = [0, 1, 2, 3].map(() => {
+          const s = new Tone.Synth({
+            oscillator: { type: "sawtooth" },
+            envelope: { attack: 0.025, decay: 1.2, sustain: 0.12, release: 1.0 },
+            volume: -6,
+          }).connect(tanpuraFilter);
+          s.connect(jivariPeak);
+          return s;
+        });
 
-    andolanLfo = new Tone.LFO({ frequency: 1.8, min: -14, max: 14 }).start();
-    andolanLfo.connect(melodySynth.detune);
-    andolanLfo.amplitude.value = 0;
+        // 2. Expressive Monophonic Melodic Voice (supports meend portamento + andolan)
+        melodyFilter = new Tone.Filter({ frequency: 2800, type: "lowpass", rolloff: -24, Q: 1.6 }).connect(loopGain);
+        const melChorus = new Tone.Chorus({ frequency: 1.1, delayTime: 3.8, depth: 0.25, wet: 0.18 }).start().connect(melodyFilter);
+        melodySynth = new Tone.MonoSynth({
+          oscillator: { type: "sawtooth" },
+          filter: { Q: 2.0, type: "lowpass", rolloff: -12 },
+          envelope: { attack: 0.03, decay: 0.32, sustain: 0.48, release: 1.6 },
+          filterEnvelope: { attack: 0.02, decay: 0.38, sustain: 0.55, release: 1.1, baseFrequency: 480, octaves: 3.2 },
+          portamento: 0.12,
+          volume: -2,
+        }).connect(melChorus);
 
-    // 3. Sa-Tuned Tabla / Mridangam Trio
-    bayan = new Tone.MembraneSynth({
-      pitchDecay: 0.04,
-      octaves: 3.8,
-      oscillator: { type: "sine" },
-      envelope: { attack: 0.002, decay: 0.34, sustain: 0, release: 0.16 },
-      volume: -2,
-    }).connect(tablaGain);
+        andolanLfo = new Tone.LFO({ frequency: 1.8, min: -14, max: 14 }).start();
+        andolanLfo.connect(melodySynth.detune);
+        andolanLfo.amplitude.value = 0;
 
-    dayan = new Tone.MetalSynth({
-      frequency: 262,
-      envelope: { attack: 0.001, decay: 0.11, release: 0.02 },
-      harmonicity: 3.1,
-      modulationIndex: 12,
-      resonance: 3400,
-      octaves: 1.1,
-      volume: -15,
-    }).connect(tablaGain);
+        // 3. Sa-Tuned Tabla / Mridangam Trio
+        bayan = new Tone.MembraneSynth({
+          pitchDecay: 0.04,
+          octaves: 3.8,
+          oscillator: { type: "sine" },
+          envelope: { attack: 0.002, decay: 0.34, sustain: 0, release: 0.16 },
+          volume: -1,
+        }).connect(tablaGain);
 
-    tik = new Tone.NoiseSynth({
-      noise: { type: "white" },
-      envelope: { attack: 0.001, decay: 0.035, sustain: 0 },
-      volume: -11,
-    }).connect(tablaGain);
+        dayan = new Tone.MetalSynth({
+          frequency: 262,
+          envelope: { attack: 0.001, decay: 0.11, release: 0.02 },
+          harmonicity: 3.1,
+          modulationIndex: 12,
+          resonance: 3400,
+          octaves: 1.1,
+          volume: -9,
+        }).connect(tablaGain);
 
-    state.audioReady = true;
-    state.audioAwake = Tone.context.state === "running";
-    applyVoiceAndRagaTimbre();
-    tuneTablaToSa();
-    setVolumes();
-    masterGain.gain.rampTo(state.playing ? 1 : 0, 1.1);
-    return state.audioAwake;
+        tik = new Tone.NoiseSynth({
+          noise: { type: "white" },
+          envelope: { attack: 0.001, decay: 0.035, sustain: 0 },
+          volume: -8,
+        }).connect(tablaGain);
+
+        state.audioReady = true;
+        state.audioAwake = Tone.context.state === "running";
+        applyVoiceAndRagaTimbre();
+        tuneTablaToSa();
+        setVolumes();
+        safeRampParam(masterGain.gain, state.playing ? 0.72 : 0, 0.25);
+        return state.audioAwake;
+      } finally {
+        ensureAudioPromise = null;
+      }
+    })();
+    return ensureAudioPromise;
   }
 
   function applyVoiceAndRagaTimbre() {
@@ -376,18 +414,19 @@
     const v = currentVoice();
     const tMult = TIMBRE_MULT[r.timbre] || 1.0;
 
-    melodyFilter.frequency.rampTo(Math.round(v.cutoff * tMult), 0.5);
-    dronePadFilter.frequency.rampTo(r.timbre === "dark" ? 560 : r.timbre === "bright" ? 860 : 720, 0.5);
-    tanpuraFilter.frequency.rampTo(r.timbre === "dark" ? 1150 : r.timbre === "bright" ? 1750 : 1450, 0.5);
+    melodyFilter.frequency.rampTo(Math.round(v.cutoff * tMult), 0.35);
+    dronePadFilter.frequency.rampTo(r.timbre === "dark" ? 950 : r.timbre === "bright" ? 1380 : 1180, 0.35);
+    tanpuraFilter.frequency.rampTo(r.timbre === "dark" ? 1750 : r.timbre === "bright" ? 2500 : 2100, 0.35);
 
-    const oscType = v.id === "bansuri" ? "sine" : v.id === "harmonium" ? "sawtooth" : "triangle";
+    const oscType = v.id === "bansuri" ? "triangle" : "sawtooth";
     melodySynth.set({
       oscillator: { type: oscType },
       portamento: v.portamento,
       envelope: { attack: v.attack, decay: v.decay, sustain: v.sustain, release: v.release },
       filterEnvelope: {
-        baseFrequency: Math.round(280 * tMult),
-        octaves: v.id === "sitar" ? 3.2 : v.id === "bansuri" ? 1.8 : 2.5,
+        baseFrequency: Math.round(480 * tMult),
+        octaves: v.id === "sitar" ? 3.4 : v.id === "bansuri" ? 2.2 : 2.8,
+        sustain: 0.55,
       },
     });
   }
@@ -406,11 +445,25 @@
     return Math.max(180, Math.min(440, noteFreq(0, 12)));
   }
 
+  function safeRampParam(param, target, durationSec = 0.2) {
+    if (!param || typeof Tone === "undefined") return;
+    const now = Tone.now();
+    const cur = Math.max(0, Number(param.value) || 0);
+    const dst = Math.max(0, Number(target) || 0);
+    param.cancelScheduledValues(now);
+    param.setValueAtTime(cur, now);
+    if (durationSec > 0) {
+      param.linearRampToValueAtTime(dst, now + durationSec);
+    } else {
+      param.setValueAtTime(dst, now);
+    }
+  }
+
   function setVolumes() {
     if (!state.audioReady) return;
-    droneGain.gain.rampTo(state.droneOn ? (state.droneVol / 100) * 0.85 : 0, 0.25);
-    loopGain.gain.rampTo(state.ragaOn ? (state.loopVol / 100) * 0.78 : 0, 0.25);
-    tablaGain.gain.rampTo(state.tablaOn ? (state.tablaVol / 100) * 0.9 : 0, 0.25);
+    safeRampParam(droneGain.gain, state.droneOn ? (state.droneVol / 100) * 0.85 : 0, 0.2);
+    safeRampParam(loopGain.gain, state.ragaOn ? (state.loopVol / 100) * 0.72 : 0, 0.2);
+    safeRampParam(tablaGain.gain, state.tablaOn ? (state.tablaVol / 100) * 0.82 : 0, 0.2);
   }
 
   // ─── Monotonic Tone.js Scheduling Guard ─────────────────────────────────────
@@ -431,7 +484,10 @@
   }
 
   function safeDrumTime(drum, requestedTime) {
-    const t = Math.max(lastDrumTime[drum] + 0.003, Number(requestedTime) || 0);
+    const nowMin = typeof Tone !== "undefined" ? Tone.now() + 0.002 : 0;
+    const req = Number(requestedTime);
+    const base = Number.isFinite(req) && req >= nowMin ? req : nowMin;
+    const t = Math.max(lastDrumTime[drum] + 0.003, base);
     lastDrumTime[drum] = t;
     return t;
   }
@@ -440,25 +496,31 @@
   function stopTanpura() {
     clearTimeout(state.tanpuraTimer);
     state.tanpuraTimer = null;
-    try { if (dronePadSynth) dronePadSynth.releaseAll(safeAudioNow("drone")); } catch {}
-    try { if (tanpuraPluck) tanpuraPluck.releaseAll(safeAudioNow("drone")); } catch {}
+    if (dronePadEnv) {
+      try { safeRampParam(dronePadEnv.gain, 0, 0.16); } catch {}
+    }
+    tanpuraStrings.forEach((s) => {
+      try { s.triggerRelease(safeAudioNow("drone")); } catch {}
+    });
   }
 
   function syncDrone() {
-    stopTanpura();
-    if (!state.playing || !state.droneOn) return;
+    clearTimeout(state.tanpuraTimer);
+    state.tanpuraTimer = null;
+    if (!state.playing || !state.droneOn) {
+      stopTanpura();
+      return;
+    }
     const r = currentRaga();
     const strSemitones = [r.droneString, 12, 12, 0]; // Pa/Ma/Ni -> Upper Sa' -> Upper Sa' -> Low Sa
     const gapsMs = [1080, 840, 1080, 1520];
 
-    if (state.audioReady && state.audioAwake) {
-      try {
-        dronePadSynth.triggerAttack(
-          [noteFreq(0, 0), noteFreq(r.droneString, 0), noteFreq(0, 12)],
-          safeAudioNow("drone"),
-          0.55
-        );
-      } catch {}
+    if (state.audioReady && state.audioAwake && dronePadOscs.length === 4 && dronePadEnv) {
+      const targetFreqs = [noteFreq(0, 0), noteFreq(0, 0), noteFreq(r.droneString, 0), noteFreq(0, 12)];
+      dronePadOscs.forEach((osc, i) => {
+        try { osc.frequency.rampTo(targetFreqs[i], 0.3); } catch {}
+      });
+      try { safeRampParam(dronePadEnv.gain, 0.42, 0.85); } catch {}
     }
 
     state.tanpuraIdx = 0;
@@ -466,9 +528,9 @@
       if (!state.playing || !state.droneOn) return;
       const idx = state.tanpuraIdx % 4;
       const semi = strSemitones[idx];
-      if (state.audioReady && state.audioAwake) {
+      if (state.audioReady && state.audioAwake && tanpuraStrings[idx]) {
         try {
-          tanpuraPluck.triggerAttackRelease(noteFreq(semi, 0), 2.4, safeAudioNow("drone"), idx === 3 ? 0.85 : 0.65);
+          tanpuraStrings[idx].triggerAttackRelease(noteFreq(semi, 0), 1.3, safeAudioNow("drone"), idx === 3 ? 0.92 : 0.74);
         } catch {}
       }
       flashStringUI(idx);
@@ -516,7 +578,7 @@
     clearTimeout(melodyReleaseTimer);
     melodyReleaseTimer = null;
     if (andolanLfo) {
-      try { andolanLfo.amplitude.setValueAtTime(0, safeAudioNow("mel")); } catch {}
+      try { safeRampParam(andolanLfo.amplitude, 0, 0.04); } catch {}
     }
     if (melodySynth) {
       try { melodySynth.triggerRelease(safeAudioNow("mel")); } catch {}
@@ -536,7 +598,7 @@
       const hasAndolan = Array.isArray(r.andolan) && r.andolan.includes(mod);
       const t = safeAudioNow("mel");
       if (andolanLfo) {
-        try { andolanLfo.amplitude.rampTo(hasAndolan ? 1 : 0, 0.14); } catch {}
+        try { safeRampParam(andolanLfo.amplitude, hasAndolan ? 1 : 0, 0.14); } catch {}
       }
       try {
         clearTimeout(melodyReleaseTimer);
@@ -671,19 +733,14 @@
   }
 
   function stopTablaSeq(haltTransport = false) {
-    if (tablaSeq) {
-      try { tablaSeq.stop(); tablaSeq.dispose(); } catch {}
-      tablaSeq = null;
-    }
     if (haltTransport && typeof Tone !== "undefined" && Tone.Transport) {
       try { Tone.Transport.stop(); } catch {}
     }
   }
 
   function rebuildTablaSeq() {
-    stopTablaSeq(false);
     if (!state.playing || !state.tablaOn || typeof Tone === "undefined") {
-      if (!state.playing || !state.tablaOn) stopTablaSeq(true);
+      stopTablaSeq(true);
       return;
     }
     const t = currentTaal();
@@ -691,31 +748,38 @@
     if (state.tablaDynamic && !state.dynamicCycle) {
       state.dynamicCycle = generateDynamicCycle(state.taalId);
     }
-    const seqData = state.tablaDynamic && state.dynamicCycle
+    state.activeSeqData = state.tablaDynamic && state.dynamicCycle
       ? state.dynamicCycle
       : t.bols.map((bol) => ({ type: "bol", bol }));
-    const lightSet = new Set(t.light || []);
-
     state.matraIdx = 0;
-    tablaSeq = new Tone.Sequence((time, event) => {
-      const i = state.matraIdx % t.matras;
-      const bolStr = playMatraEvent(event, time, i);
-      const isSam = i === 0;
-      const isKhali = lightSet.has(i);
-      Tone.Draw.schedule(() => {
-        if (!state.playing || !state.tablaOn) return;
-        triggerMatraVisual(i, t.matras, bolStr, isSam, isKhali);
-      }, time);
-      state.matraIdx++;
-    }, seqData, "4n");
-    tablaSeq.loop = true;
-    tablaSeq.humanize = false;
 
-    if (state.audioAwake) {
+    if (!tablaSeq) {
+      tablaSeq = new Tone.Loop((time) => {
+        if (!state.playing || !state.tablaOn) return;
+        const taal = currentTaal();
+        const data = state.activeSeqData && state.activeSeqData.length
+          ? state.activeSeqData
+          : taal.bols.map((bol) => ({ type: "bol", bol }));
+        const i = state.matraIdx % data.length;
+        const event = data[i];
+        const bolStr = playMatraEvent(event, time, i);
+        const isSam = i === 0;
+        const isKhali = Array.isArray(taal.light) && taal.light.includes(i);
+        Tone.Draw.schedule(() => {
+          if (!state.playing || !state.tablaOn) return;
+          triggerMatraVisual(i, taal.matras, bolStr, isSam, isKhali);
+        }, time);
+        state.matraIdx = (i + 1) % data.length;
+      }, "4n");
+      tablaSeq.humanize = false;
+      tablaSeq.start(0);
+    }
+
+    if (state.audioAwake && Tone.context.state === "running") {
       if (Tone.Transport.state !== "started") {
-        Tone.Transport.start("+0.03");
+        Tone.Transport.position = 0;
+        Tone.Transport.start();
       }
-      tablaSeq.start("+0.05");
     }
   }
 
@@ -1158,20 +1222,29 @@
   let justAwokeAt = 0;
 
   async function awakenAudioFromGesture() {
-    if (state.audioAwake) return true;
+    if (state.audioAwake && state.audioReady && typeof Tone !== "undefined" && Tone.context.state === "running") {
+      return true;
+    }
     if (awakenPromise) return awakenPromise;
     awakenPromise = (async () => {
-      const ok = await ensureAudio();
-      if (ok) {
-        justAwokeAt = performance.now();
-        state.playing = true;
-        syncDrone();
-        scheduleRagaPhraseLoop();
-        rebuildTablaSeq();
-        renderAllUI();
+      try {
+        const ok = await ensureAudio();
+        if (ok) {
+          justAwokeAt = performance.now();
+          clearTimeout(soundFadeTimeout);
+          state.playing = true;
+          state.audioAwake = true;
+          setVolumes();
+          if (masterGain) safeRampParam(masterGain.gain, 0.72, 0.25);
+          syncDrone();
+          scheduleRagaPhraseLoop();
+          rebuildTablaSeq();
+          renderAllUI();
+        }
+        return ok;
+      } finally {
+        awakenPromise = null;
       }
-      awakenPromise = null;
-      return ok;
     })();
     return awakenPromise;
   }
@@ -1180,11 +1253,16 @@
     return performance.now() - justAwokeAt < 650;
   }
 
-  function setPlaying(shouldPlay) {
+  async function setPlaying(shouldPlay) {
     state.playing = shouldPlay;
+    clearTimeout(soundFadeTimeout);
+    if (shouldPlay && typeof Tone !== "undefined" && Tone.context && Tone.context.state !== "running") {
+      await resumeAudioContext();
+      state.audioAwake = Tone.context.state === "running";
+    }
     if (state.audioReady && masterGain) {
-      clearTimeout(soundFadeTimeout);
-      masterGain.gain.rampTo(shouldPlay ? 1 : 0, 0.35);
+      if (shouldPlay) setVolumes();
+      safeRampParam(masterGain.gain, shouldPlay ? 0.72 : 0, shouldPlay ? 0.25 : 0.15);
     }
     if (shouldPlay) {
       syncDrone();
@@ -1194,6 +1272,20 @@
       stopTanpura();
       stopRagaLoop();
       stopTablaSeq(true);
+      const waitSilenceThenSuspend = () => {
+        if (state.playing) return;
+        const remaining = masterGain ? masterGain.gain.value : 0;
+        if (remaining > 0.002) {
+          soundFadeTimeout = setTimeout(waitSilenceThenSuspend, 40);
+          return;
+        }
+        soundFadeTimeout = setTimeout(() => {
+          if (!state.playing && typeof Tone !== "undefined" && Tone.context && Tone.context.rawContext && Tone.context.rawContext.state === "running") {
+            Tone.context.rawContext.suspend().catch(() => {});
+          }
+        }, 180);
+      };
+      soundFadeTimeout = setTimeout(waitSilenceThenSuspend, 180);
     }
     renderAllUI();
   }
@@ -1203,36 +1295,42 @@
 
     // Rosette Master Play/Pause + Gesture Veil
     rosetteBtn.addEventListener("click", async () => {
-      if (!state.audioAwake) {
+      if (!state.audioReady) {
         await awakenAudioFromGesture();
         return;
       }
       if (wasJustAwakenedByThisGesture()) return;
-      setPlaying(!state.playing);
+      await setPlaying(!state.playing);
     });
 
     gestureVeil.addEventListener("click", awakenAudioFromGesture);
 
     audioChip.addEventListener("click", async () => {
-      if (!state.audioAwake) {
+      if (!state.audioReady) {
         await awakenAudioFromGesture();
         return;
       }
       if (wasJustAwakenedByThisGesture()) return;
-      setPlaying(!state.playing);
+      await setPlaying(!state.playing);
     });
 
-    // Global first-gesture auto-awakening anywhere on the document
+    // Global first-gesture auto-awakening anywhere on the document (valid click/touchend/keydown only)
     const oneTimeAwaken = async () => {
-      if (!state.audioAwake) {
-        await awakenAudioFromGesture();
+      if (state.audioAwake && typeof Tone !== "undefined" && Tone.context.state === "running") {
+        document.removeEventListener("click", oneTimeAwaken);
+        document.removeEventListener("touchend", oneTimeAwaken);
+        document.removeEventListener("keydown", oneTimeAwaken);
+        return;
       }
-      if (state.audioAwake) {
-        document.removeEventListener("pointerdown", oneTimeAwaken);
+      await awakenAudioFromGesture();
+      if (state.audioAwake && typeof Tone !== "undefined" && Tone.context.state === "running") {
+        document.removeEventListener("click", oneTimeAwaken);
+        document.removeEventListener("touchend", oneTimeAwaken);
         document.removeEventListener("keydown", oneTimeAwaken);
       }
     };
-    document.addEventListener("pointerdown", oneTimeAwaken);
+    document.addEventListener("click", oneTimeAwaken);
+    document.addEventListener("touchend", oneTimeAwaken, { passive: true });
     document.addEventListener("keydown", oneTimeAwaken);
 
     // Samay Auto return pill
@@ -1383,21 +1481,12 @@
     // Select current local time-of-day canonical raga by default
     returnToSamayAuto();
 
-    // Start visual synthesis motion immediately; try audio seamlessly
+    // Start visual synthesis motion immediately; awaken audio automatically if browser policy allows
     syncDrone();
     scheduleRagaPhraseLoop();
 
-    if (typeof Tone !== "undefined") {
-      try {
-        await Tone.start();
-        if (Tone.context.state === "running") {
-          await ensureAudio();
-          rebuildTablaSeq();
-          renderAllUI();
-        }
-      } catch {
-        // Browser awaits user tap; gestureVeil invites user gracefully
-      }
+    if (typeof Tone !== "undefined" && Tone.context && Tone.context.state === "running") {
+      await awakenAudioFromGesture();
     }
 
     // Monitor local clock every 60s for automatic Prahar rollover in SAMAY AUTO mode
