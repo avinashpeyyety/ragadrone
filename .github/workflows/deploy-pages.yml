@@ -6,7 +6,11 @@ on:
     paths:
       - "docs/**"
       - "index.html"
+      - "styles.css"
+      - "ragas.js"
+      - "tapestry.js"
       - "app.js"
+      - "MUSIC.md"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -30,7 +34,9 @@ jobs:
       - name: Sync site into docs/
         run: |
           cp index.html docs/index.html
-          if [ -f app.js ]; then cp app.js docs/app.js; fi
+          for f in styles.css ragas.js tapestry.js app.js MUSIC.md; do
+            if [ -f "$f" ]; then cp "$f" "docs/$f"; fi
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

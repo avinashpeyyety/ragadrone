@@ -3,149 +3,327 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Raga Drone</title>
+  <title>Raga Drone — Classical Ragamala &amp; Concert Instrument Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Serif+Devanagari:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-  <style>
-    :root {
-      --bg: #0a0b12;
-      --panel: #12141f;
-      --gold: #d4a853;
-      --saffron: #e8a838;
-      --text: #e8e6e3;
-      --muted: #9a958c;
-      --border: rgba(212, 168, 83, 0.25);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, sans-serif;
-      background: radial-gradient(ellipse 120% 80% at 50% -20%, #1a1530 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 2rem 1.25rem 3rem;
-    }
-    .wrap { max-width: 820px; margin: 0 auto; }
-    h1 { font-size: 1.35rem; color: var(--gold); margin-bottom: 0.25rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
-    label { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem; }
-    select, input[type="range"] { width: 100%; margin-bottom: 1rem; }
-    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; align-items: start; }
-    .columns .panel { margin-bottom: 0; min-height: 100%; }
-    .hidden { display: none !important; }
-    @media (max-width: 680px) { .columns { grid-template-columns: 1fr; } }
-    select {
-      background: var(--panel); border: 1px solid var(--border); color: var(--text);
-      padding: 0.6rem 0.75rem; border-radius: 8px; font-size: 1rem;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
-    .panel h2 { font-size: 0.75rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
-    .check { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
-    .check input { width: auto; margin: 0; }
-    .check span { font-size: 0.9rem; color: var(--text); text-transform: none; letter-spacing: 0; }
-    .btn { width: 100%; padding: 0.85rem; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; background: linear-gradient(135deg, var(--saffron), var(--gold)); color: #1a1208; }
-    .btn.stop { background: var(--panel); color: var(--gold); border: 1px solid var(--border); margin-top: 0.5rem; }
-    .btn:disabled { opacity: 0.4; cursor: default; }
-    .status { font-size: 0.85rem; color: var(--muted); margin-top: 1rem; text-align: center; }
-    .status.on { color: var(--saffron); }
-    .swaras, .taal-line { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; line-height: 1.4; }
-    .taal-line { font-family: ui-monospace, monospace; font-size: 0.72rem; word-break: break-word; }
-    .ornament-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.5rem; margin-bottom: 0.75rem; }
-    .ornament-grid .check { margin-bottom: 0.25rem; }
-    .ornament-grid .check span { font-size: 0.78rem; }
-    .about { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
-    .about summary { cursor: pointer; color: var(--gold); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
-    .about p { margin: 0.6rem 0 0.4rem; }
-    .about ul { margin: 0.25rem 0 0.5rem 1.1rem; }
-    .about li { margin-bottom: 0.2rem; }
-    .about a { color: var(--saffron); }
-  </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Raga Drone</h1>
-    <p class="sub">Harmonium-style drone, scale loop, and tabla taal — in your browser</p>
-    <details class="panel about" id="about">
-      <summary>What this is / isn’t</summary>
-      <p><strong>It is</strong> a riyaz (practice) companion: a Sa–Pa drone, a loop of the raga’s swaras weighted toward vadi and samvadi, and a synthetic tabla theka with optional ornaments, all generated live in the browser.</p>
-      <p><strong>It isn’t</strong> a performance of the raga. Known limits:</p>
-      <ul>
-        <li>Melody: no meend, gamak or pakad; random swaras are not the raga’s chalan.</li>
-        <li>Shruti: a sparse cents map, not a 22-śruti or raga-specific tuning.</li>
-        <li>Drone: fixed Sa–Pa, with no per-raga Ma or Ni drone.</li>
-        <li>Tabla: synthetic strokes; no bayan glides, gharana thekas or dayan tuned per raga.</li>
-        <li>Taal: a rigid matra grid; no layakari across matras or fractional matras.</li>
-        <li>Ornaments, tihai and mukhra: weighted at random, so a tihai is not guaranteed to land on sam.</li>
-      </ul>
-      <p>Details: <a href="https://github.com/avinashpeyyety/ragadrone/blob/main/MUSIC.md#9-known-simplifications-honest-limits">MUSIC.md §9</a>.</p>
-    </details>
-    <div class="panel">
-      <h2>Session</h2>
-      <div class="row">
-        <div><label for="root">Root (Sa)</label><select id="root"></select></div>
+  <!-- Fluid 60fps Audio-Reactive Ragamala Silk & Zari Tapestry -->
+  <canvas id="tapestry" aria-hidden="true"></canvas>
+
+  <div class="console-shell">
+    <!-- Top Luminous Atelier Bar -->
+    <header class="atelier-bar">
+      <div class="brand-lockup">
+        <span class="brand-seal" aria-hidden="true">ॐ</span>
         <div>
-          <label for="sessionTempo">Tempo (BPM)</label>
-          <select id="sessionTempo">
-            <option value="50">50</option><option value="60">60</option><option value="72">72</option>
-            <option value="90">90</option><option value="110">110</option><option value="120" selected>120</option>
-            <option value="130">130</option><option value="140">140</option><option value="160">160</option>
-            <option value="180">180</option><option value="200">200</option>
-          </select>
+          <h1 class="brand-title">Raga Drone <span class="brand-sanskrit">राग यंत्रम्</span></h1>
+          <p class="brand-sub">Canonical Hindustani &amp; Carnatic Classical Synthesis</p>
         </div>
       </div>
-      <label class="check"><input type="checkbox" id="unlinkTablaTempo" /><span>Separate tabla tempo</span></label>
-      <div id="tablaTempoRow" class="hidden">
-        <label for="tablaTempo">Tabla tempo (BPM)</label>
-        <select id="tablaTempo">
-          <option value="50">50</option><option value="60">60</option><option value="72">72</option>
-          <option value="90">90</option><option value="110">110</option><option value="120" selected>120</option>
-          <option value="130">130</option><option value="140">140</option><option value="160">160</option>
-          <option value="180">180</option><option value="200">200</option>
-        </select>
+
+      <div class="atelier-status">
+        <div class="clock-pill" id="clockPill" title="Local time and active 3-hour Prahar">
+          <span class="clock-dot" id="clockDot"></span>
+          <span id="clockReadout">--:--</span>
+          <span class="sep">·</span>
+          <span id="praharReadout">Loading Prahar…</span>
+        </div>
+
+        <button class="samay-pill is-auto" id="samayBtn" type="button" title="Follows your local time-of-day Prahar automatically; click when in Ad-Hoc mode to return">
+          <span class="samay-pulse" aria-hidden="true"></span>
+          <span id="samayLabel">SAMAY AUTO</span>
+        </button>
+
+        <button class="audio-pill" id="audioChip" type="button" title="Toggle master sound">
+          <span class="audio-led" aria-hidden="true"></span>
+          <span id="audioChipText">Awaken Sound</span>
+        </button>
       </div>
-      <label class="check"><input type="checkbox" id="droneOn" checked /><span>Drone on (harmonium Sa + Pa)</span></label>
-      <label for="droneVol">Drone level</label>
-      <input type="range" id="droneVol" min="0" max="100" value="30" />
-    </div>
-    <div class="columns">
-      <div class="panel">
-        <h2>Raga</h2>
-        <label class="check"><input type="checkbox" id="ragaOn" checked /><span>Loop on</span></label>
-        <label for="raga">Raga</label><select id="raga"></select>
-        <p class="swaras" id="swara-line"></p>
-        <label for="loopVol">Loop level</label><input type="range" id="loopVol" min="0" max="100" value="100" />
-        <label for="density">Loop density</label><input type="range" id="density" min="1" max="5" value="5" />
-        <p class="swaras" id="density-hint">Sparse at 1 · busier at 5 · biased to vadi/samvadi</p>
-      </div>
-      <div class="panel">
-        <h2>Tabla · Taal</h2>
-        <label class="check"><input type="checkbox" id="tablaOn" checked /><span>Tabla on</span></label>
-        <label class="check"><input type="checkbox" id="tablaDynamic" /><span>Dynamic tabla (rela · teka)</span></label>
-        <p class="swaras" id="tabla-dynamic-hint">Shape ornament mix &amp; expression — accompaniment to solo/drut (50–200 BPM); density thins at high speed</p>
-        <div id="tablaDynamicControls" class="hidden">
-          <label for="tablaExpression">Tabla expression</label>
-          <input type="range" id="tablaExpression" min="1" max="7" value="4" />
-          <p class="swaras" id="tabla-expression-hint">Solo — human baithak phrasing</p>
-          <label>Ornament types</label>
-          <div class="ornament-grid">
-            <label class="check"><input type="checkbox" id="ornRela" checked /><span>Rela</span></label>
-            <label class="check"><input type="checkbox" id="ornChakkardar" checked /><span>Chakkardar</span></label>
-            <label class="check"><input type="checkbox" id="ornTeka" checked /><span>Teka</span></label>
-            <label class="check"><input type="checkbox" id="ornMukhra" checked /><span>Mukhra</span></label>
-            <label class="check"><input type="checkbox" id="ornTihai" checked /><span>Tihai</span></label>
-            <label class="check"><input type="checkbox" id="ornPhrase" checked /><span>Phrases</span></label>
-            <label class="check"><input type="checkbox" id="ornVariation" checked /><span>Bol tint</span></label>
-            <label class="check"><input type="checkbox" id="ornKhali" checked /><span>Khali space</span></label>
+    </header>
+
+    <!-- Primary Concert Stage -->
+    <main class="concert-stage" id="concertStage">
+      <!-- LEFT / HERO: Sculpted Concert Sitar–Tanpura Console -->
+      <section class="sitar-instrument" aria-label="Hindustani Sitar-Tanpura Console">
+        <!-- Carved Pegbox Crown (Upper Dand) — 4 Khunti Rotary Tuning Pegs -->
+        <div class="pegbox-crown">
+          <div class="pegbox-title-inlay">
+            <span>CHIKARI &amp; KHUNTI TUNING PEGS</span>
+            <span class="pegbox-hint">Click to step · Scroll or drag to turn</span>
+          </div>
+          <div class="khunti-rack">
+            <div class="khunti-unit" data-peg="sa" tabindex="0" role="slider" aria-label="Root Sa Tuning Peg" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0">
+              <div class="khunti-handle">
+                <button class="peg-step" data-dir="-1" type="button" aria-label="Lower Sa">−</button>
+                <div class="khunti-knob" id="knobSa"><span class="khunti-grain"></span></div>
+                <button class="peg-step" data-dir="1" type="button" aria-label="Raise Sa">+</button>
+              </div>
+              <div class="ivory-plate">
+                <span class="plate-kicker">SA · ROOT</span>
+                <strong class="plate-val" id="valSa">C · Safed 1</strong>
+              </div>
+            </div>
+
+            <div class="khunti-unit" data-peg="laya" tabindex="0" role="slider" aria-label="Laya Tempo Peg" aria-valuemin="48" aria-valuemax="180" aria-valuenow="80">
+              <div class="khunti-handle">
+                <button class="peg-step" data-dir="-1" type="button" aria-label="Slower Laya">−</button>
+                <div class="khunti-knob" id="knobLaya"><span class="khunti-grain"></span></div>
+                <button class="peg-step" data-dir="1" type="button" aria-label="Faster Laya">+</button>
+              </div>
+              <div class="ivory-plate">
+                <span class="plate-kicker">LAYA · TEMPO</span>
+                <strong class="plate-val" id="valLaya">80 BPM · Madhya</strong>
+              </div>
+            </div>
+
+            <div class="khunti-unit" data-peg="alap" tabindex="0" role="slider" aria-label="Alap Density Peg" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3">
+              <div class="khunti-handle">
+                <button class="peg-step" data-dir="-1" type="button" aria-label="Sparser Alap">−</button>
+                <div class="khunti-knob" id="knobAlap"><span class="khunti-grain"></span></div>
+                <button class="peg-step" data-dir="1" type="button" aria-label="Denser Gat">+</button>
+              </div>
+              <div class="ivory-plate">
+                <span class="plate-kicker">ALAP · PHRASING</span>
+                <strong class="plate-val" id="valAlap">3 · Alap Flow</strong>
+              </div>
+            </div>
+
+            <div class="khunti-unit" data-peg="voice" tabindex="0" role="slider" aria-label="Instrument Voice Peg" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+              <div class="khunti-handle">
+                <button class="peg-step" data-dir="-1" type="button" aria-label="Previous Voice">−</button>
+                <div class="khunti-knob" id="knobVoice"><span class="khunti-grain"></span></div>
+                <button class="peg-step" data-dir="1" type="button" aria-label="Next Voice">+</button>
+              </div>
+              <div class="ivory-plate">
+                <span class="plate-kicker">NAAD · TIMBRE</span>
+                <strong class="plate-val" id="valVoice">Sitar / Veena</strong>
+              </div>
+            </div>
           </div>
         </div>
-        <label for="taal">Taal</label><select id="taal"></select>
-        <p class="taal-line" id="taal-line"></p>
-        <label for="tablaVol">Tabla level</label><input type="range" id="tablaVol" min="0" max="100" value="70" />
+
+        <!-- Fretted Teak Dand Neck — 12 Interactive Brass Parda Frets + 4 Live Strings -->
+        <div class="dand-neck">
+          <div class="dand-strings" id="dandStrings" aria-hidden="true">
+            <span class="string-line s1" data-str="0"></span>
+            <span class="string-line s2" data-str="1"></span>
+            <span class="string-line s3" data-str="2"></span>
+            <span class="string-line s4" data-str="3"></span>
+          </div>
+          <div class="parda-rail" id="pardaRail" role="group" aria-label="12 Parda Swara Frets — click any fret to pluck ad-hoc"></div>
+        </div>
+
+        <!-- Sculpted Tumba Soundboard + 8-Prahar Samay Chakra Collar -->
+        <div class="tumba-stage">
+          <div class="samay-chakra-wrap" id="samayChakraWrap">
+            <!-- 8-Prahar SVG Arc Collar built dynamically in app.js -->
+            <svg class="samay-chakra-svg" id="samayChakraSvg" viewBox="0 0 340 340" aria-label="8-Prahar Samay Chakra Dial"></svg>
+
+            <!-- Carved Teakwood Tumba Bowl & Tabli Soundboard Rosette -->
+            <div class="tumba-bowl" id="tumbaBowl">
+              <div class="tumba-strings-bridge" aria-hidden="true">
+                <span class="t-str" data-tstr="0"></span>
+                <span class="t-str" data-tstr="1"></span>
+                <span class="t-str" data-tstr="2"></span>
+                <span class="t-str" data-tstr="3"></span>
+              </div>
+              <div class="jawari-bridge" aria-hidden="true">
+                <span class="jawari-label" id="jawariReadout">Sa · Pa</span>
+              </div>
+
+              <button class="tabli-rosette" id="rosetteBtn" type="button" aria-label="Play or Pause Raga Synthesis">
+                <span class="rosette-ring"></span>
+                <span class="rosette-lotus" aria-hidden="true">✺</span>
+                <span class="rosette-raga" id="rosetteRaga">Yaman</span>
+                <span class="rosette-action" id="rosetteAction">PLAYING</span>
+              </button>
+
+              <!-- Gentle Gesture Prompt only shown when Web Audio autoplay is awaiting first tap -->
+              <div class="gesture-veil" id="gestureVeil">
+                <span>Tap Anywhere to Awaken Sound</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Phrase & Swara Telemetry Strip beside Tumba -->
+          <div class="now-playing-plaque">
+            <div class="plaque-row">
+              <span class="plaque-kicker">CURRENT VOICE</span>
+              <span class="plaque-live-swara" id="liveSwaraBadge">Sa</span>
+            </div>
+            <h2 class="plaque-raga" id="plaqueRagaName">Yaman <span class="plaque-script" id="plaqueRagaScript">यमन</span></h2>
+            <p class="plaque-meta" id="plaqueMeta">Hindustani · Kalyan Thaat · Sandhiprakash (18:00–21:00)</p>
+            <p class="plaque-rasa" id="plaqueRasa">Serene evening devotion, luminous indigo lamp-lighting</p>
+            <div class="plaque-swara-line" id="plaqueSwaras">S R G M♯ P D N</div>
+          </div>
+        </div>
+
+        <!-- Carved Langot Base Plinth — 3 Harmonium/Tanpura Brass Draw-Stop Knobs -->
+        <div class="langot-rail" aria-label="Channel Mix Draw-Stops">
+          <div class="draw-stop" data-bus="drone">
+            <button class="stop-cap active" id="toggleDrone" type="button" aria-pressed="true" title="Toggle Tanpura Drone">
+              <span class="stop-led"></span>
+              <span class="stop-title">TANPURA</span>
+              <span class="stop-sub" id="droneStringBadge">Sa–Pa</span>
+            </button>
+            <input class="brass-fader" id="droneVol" type="range" min="0" max="100" value="44" aria-label="Tanpura drone level" />
+          </div>
+
+          <div class="draw-stop" data-bus="loop">
+            <button class="stop-cap active" id="toggleRaga" type="button" aria-pressed="true" title="Toggle Raga Melody Voice">
+              <span class="stop-led"></span>
+              <span class="stop-title">RAGA VOICE</span>
+              <span class="stop-sub" id="voiceBusBadge">Alap</span>
+            </button>
+            <input class="brass-fader" id="loopVol" type="range" min="0" max="100" value="85" aria-label="Raga voice level" />
+          </div>
+
+          <div class="draw-stop" data-bus="tabla">
+            <button class="stop-cap active" id="toggleTabla" type="button" aria-pressed="true" title="Toggle Tabla / Mridangam">
+              <span class="stop-led"></span>
+              <span class="stop-title">TABLA · TALA</span>
+              <span class="stop-sub" id="taalBusBadge">Teentaal</span>
+            </button>
+            <input class="brass-fader" id="tablaVol" type="range" min="0" max="100" value="68" aria-label="Tabla level" />
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COMPANION: Canonical Raga Granth + Sculpted Tabla Pair -->
+      <aside class="companion-deck" aria-label="Canonical Raga Catalog & Companion Tabla">
+        <!-- Canonical Raga Granth -->
+        <div class="wood-card granth-card">
+          <div class="card-head">
+            <h2>Raga Granth</h2>
+            <span class="strict-badge" title="Zero fusion or experimental scales">Pure Classical · 31</span>
+          </div>
+
+          <div class="tradition-tabs" id="traditionTabs" role="tablist">
+            <button class="tab-btn active" data-filter="samay" type="button">Now (Prahar)</button>
+            <button class="tab-btn" data-filter="Hindustani" type="button">Hindustani (21)</button>
+            <button class="tab-btn" data-filter="Carnatic" type="button">Carnatic (10)</button>
+          </div>
+
+          <div class="raga-list" id="ragaList" role="listbox" aria-label="Canonical Raga Selection"></div>
+        </div>
+
+        <!-- Sculpted Companion Tabla Pair (Bayan & Dayan) -->
+        <div class="wood-card tabla-card">
+          <div class="card-head">
+            <h2>Tabla · Mridangam</h2>
+            <button class="mini-pill" id="ornamentsBtn" type="button" aria-expanded="false">Ornaments &amp; Laya</button>
+          </div>
+
+          <div class="tabla-pair">
+            <!-- Left: Bayan (Bass Copper Drum) — Cycles Dynamic Expression -->
+            <button class="tabla-drum bayan-drum" id="bayanBtn" type="button" title="Click to cycle Tabla Dynamic Expression">
+              <span class="drum-gajra"></span>
+              <span class="drum-pudi">
+                <span class="drum-syahi bayan-syahi"></span>
+                <span class="drum-center-txt">
+                  <small>BAYAN</small>
+                  <strong id="bayanExprLabel">Baithak</strong>
+                </span>
+              </span>
+              <span class="drum-caption" id="bayanCaption">Expr 4/7 · Dynamic</span>
+            </button>
+
+            <!-- Right: Dayan (Treble Wood Drum, tuned to Sa!) — Pulses on Matras & Cycles Taal -->
+            <button class="tabla-drum dayan-drum" id="dayanBtn" type="button" title="Click to step canonical Taal / Tala">
+              <span class="drum-gajra"></span>
+              <span class="drum-pudi">
+                <span class="drum-syahi dayan-syahi"></span>
+                <span class="drum-center-txt">
+                  <small id="dayanMatraCounter">1 / 16</small>
+                  <strong id="dayanBol">Dha</strong>
+                </span>
+              </span>
+              <span class="drum-caption" id="dayanCaption">Teentaal · 16m</span>
+            </button>
+          </div>
+
+          <div class="taal-select-row">
+            <label for="taalSelect">Canonical Taal / Tala</label>
+            <select id="taalSelect"></select>
+          </div>
+          <p class="bol-ribbon" id="bolRibbon"></p>
+
+          <!-- Collapsible Tabla Ornaments & Separate Tempo Drawer -->
+          <div class="ornament-drawer hidden" id="ornamentDrawer">
+            <div class="expr-row">
+              <label for="tablaExpression">Expression (1 Theka → 7 Layakari)</label>
+              <input type="range" id="tablaExpression" min="1" max="7" value="4" />
+            </div>
+            <label class="inline-check">
+              <input type="checkbox" id="tablaDynamic" checked />
+              <span>Dynamic ornamentation (Rela · Teka · Tihai)</span>
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" id="unlinkTablaTempo" />
+              <span>Separate Tabla Laya</span>
+              <select id="tablaTempo" class="inline-select hidden" aria-label="Separate Tabla BPM">
+                <option value="50">50 BPM</option><option value="60">60 BPM</option><option value="72">72 BPM</option>
+                <option value="84">84 BPM</option><option value="96">96 BPM</option><option value="110">110 BPM</option>
+                <option value="120" selected>120 BPM</option><option value="140">140 BPM</option><option value="160">160 BPM</option>
+                <option value="180">180 BPM</option>
+              </select>
+            </label>
+            <div class="ornament-chips">
+              <label class="orn-chip"><input type="checkbox" id="ornRela" checked /><span>Rela</span></label>
+              <label class="orn-chip"><input type="checkbox" id="ornChakkardar" checked /><span>Chakkardar</span></label>
+              <label class="orn-chip"><input type="checkbox" id="ornTeka" checked /><span>Teka</span></label>
+              <label class="orn-chip"><input type="checkbox" id="ornMukhra" checked /><span>Mukhra</span></label>
+              <label class="orn-chip"><input type="checkbox" id="ornTihai" checked /><span>Tihai</span></label>
+              <label class="orn-chip"><input type="checkbox" id="ornPhrase" checked /><span>Phrases</span></label>
+              <label class="orn-chip"><input type="checkbox" id="ornVariation" checked /><span>Bol Tint</span></label>
+              <label class="orn-chip"><input type="checkbox" id="ornKhali" checked /><span>Khali Space</span></label>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Ivory Manka Grammar & Musicology Drawer -->
+    <details class="manka-drawer" id="mankaDrawer">
+      <summary>
+        <span>Raga Grammar &amp; 22-Shruti Intonation Notes</span>
+        <span class="summary-right" id="summaryGrammarHint">Arohana · Avarohana · Pakad · Drone Tuning</span>
+      </summary>
+      <div class="manka-grid">
+        <div class="manka-item">
+          <span class="manka-k">Arohana</span>
+          <span class="manka-v" id="gramArohana"></span>
+        </div>
+        <div class="manka-item">
+          <span class="manka-k">Avarohana</span>
+          <span class="manka-v" id="gramAvarohana"></span>
+        </div>
+        <div class="manka-item">
+          <span class="manka-k">Pakad / Sanchara</span>
+          <span class="manka-v" id="gramPakad"></span>
+        </div>
+        <div class="manka-item">
+          <span class="manka-k">Vadi · Samvadi · Drone</span>
+          <span class="manka-v" id="gramVadi"></span>
+        </div>
+        <div class="manka-item manka-wide">
+          <span class="manka-k">22-Shruti Deviations (from 12-TET)</span>
+          <span class="manka-v" id="gramShruti"></span>
+        </div>
+        <div class="manka-item manka-wide">
+          <span class="manka-k">Classical Fidelity</span>
+          <span class="manka-v">Strictly accepted Hindustani &amp; Carnatic ragas (zero fusion or experimental scales), Just-Intonation tuning aligned to the raga’s authentic Sa–Pa / Sa–Ma / Sa–Ni drone, Sa-tuned Dayan, and automatic 8-Prahar Samay selection. Read <a href="MUSIC.md" target="_blank" rel="noreferrer">MUSIC.md</a>.</span>
+        </div>
       </div>
-    </div>
-    <button class="btn" id="start">Start</button>
-    <button class="btn stop" id="stop" disabled>Stop</button>
-    <p class="status" id="status">Click Start (audio needs a tap/click)</p>
+    </details>
   </div>
+
+  <script src="ragas.js"></script>
+  <script src="tapestry.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

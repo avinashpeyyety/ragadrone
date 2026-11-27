@@ -1,413 +1,1417 @@
-// Raga Drone — dynamic tabla, expression dial, BPM 50-200
-const TIMBRE = {
-  bright: { droneFilter: 1280, loopFilter: 1950, harmonicityDr: 1.65, harmonicityLp: 2.15, chorusWet: 0.28, vibDepth: 0.1, loopAttack: 0.05, loopRelease: 1.15, loopVel: 0.52, sparseOct: 0.22 },
-  mellow: { droneFilter: 1150, loopFilter: 1550, harmonicityDr: 1.55, harmonicityLp: 1.9, chorusWet: 0.24, vibDepth: 0.09, loopAttack: 0.08, loopRelease: 1.35, loopVel: 0.48, sparseOct: 0.16 },
-  dark: { droneFilter: 920, loopFilter: 1100, harmonicityDr: 1.35, harmonicityLp: 1.65, chorusWet: 0.16, vibDepth: 0.07, loopAttack: 0.14, loopRelease: 1.75, loopVel: 0.42, sparseOct: 0.08 },
-};
+// Raga Drone — Classical Audio Engine, Samay Chakra Auto-Controller & Tactile Instrument Wiring
+(function () {
+  "use strict";
 
-const RAGAS = {
-  yaman: { name: "Yaman", swaras: "S R G M♯ P D N", notes: [0, 2, 4, 6, 7, 9, 11], vadi: 4, samvadi: 11, timbre: "bright", shruti: { 6: 55 } },
-  bhairav: { name: "Bhairav", swaras: "S r G m P d N", notes: [0, 1, 4, 5, 7, 8, 11], vadi: 1, samvadi: 7, timbre: "dark", shruti: { 1: -48, 5: -42, 8: -48 } },
-  malkauns: { name: "Malkauns", swaras: "S g m d S", notes: [0, 3, 5, 8], vadi: 5, samvadi: 0, timbre: "dark", shruti: { 3: -48, 5: -42, 8: -48 } },
-  kafi: { name: "Kafi", swaras: "S R g M P D n", notes: [0, 2, 3, 5, 7, 9, 10], vadi: 9, samvadi: 5, timbre: "mellow", shruti: { 3: -48, 10: -48 } },
-  darbari: { name: "Darbari", swaras: "S r g m P d n", notes: [0, 1, 3, 5, 7, 8, 10], vadi: 1, samvadi: 5, timbre: "dark", shruti: { 1: -48, 3: -48, 5: -42, 8: -48, 10: -48 } },
-};
+  const {
+    ROOTS,
+    SWARA_META,
+    JUST_CENTS,
+    PRAHARS,
+    RAGA_CATALOG,
+    TAALS,
+    TABLA_ORNAMENTS,
+    getPraharForHour,
+    getDefaultRagaForHour,
+    RagaTapestry,
+  } = window;
 
-const TAALS = {
-  teentaal: { name: "Teentaal", matras: 16, vibhag: "4+4+4+4", display: "Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Ta Tin Tin Ta | Dha Dhin Dhin Dha", bols: ["dha","dhin","dhin","dha","dha","dhin","dhin","dha","ta","tin","tin","ta","dha","dhin","dhin","dha"], light: [8,9,10,11] },
-  ektaal: { name: "Ektaal", matras: 12, vibhag: "2+2+2+2+2+2", display: "Dhin Dhin | Dha Ge | Dhin Dhin | Dha Ge | Tin Na | Kat Ta", bols: ["dhin","dhin","dha","ge","dhin","dhin","dha","ge","tin","na","kat","ta"], light: [8,9,10,11] },
-  jhaptal: { name: "Jhaptal", matras: 10, vibhag: "2+3+2+3", display: "Dhi Na | Dhi Dhi Na | Ti Na | Dhi Dhi Na", bols: ["dhi","na","dhi","dhi","na","ti","na","dhi","dhi","na"], light: [5,6] },
-  rupak: { name: "Rupak", matras: 7, vibhag: "3+2+2", display: "Tin Tin Na | Dhin Na | Dhin Na", bols: ["tin","tin","na","dhin","na","dhin","na"], light: [0,1] },
-  dadra: { name: "Dadra", matras: 6, vibhag: "3+3", display: "Dha Dhin Na | Dha Tin Na", bols: ["dha","dhin","na","dha","tin","na"], light: [2,5] },
-  keherwa: { name: "Keherwa", matras: 8, vibhag: "4+4", display: "Dha Ge Na Tin | Na Ka Dhin Na", bols: ["dha","ge","na","tin","na","ka","dhin","na"], light: [1,4,5] },
-  deepchandi: { name: "Deepchandi", matras: 14, vibhag: "3+4+3+4", display: "Dha Dha Dhin Ta | Ke Na Ti Dha Dhin Ta | Dha Dha Dhin Ta | Ke Na Ti Dha Dhin Ta", bols: ["dha","dha","dhin","ta","ke","na","ti","dha","dhin","ta","dha","dha","dhin","ta"], light: [4,5,6,7] },
-};
+  const TEMPOS = [48, 56, 62, 68, 76, 84, 92, 100, 112, 124, 140, 160, 180];
+  const ALAP_LABELS = [
+    "1 · Drone Only",
+    "2 · Meditative",
+    "3 · Alap Flow",
+    "4 · Flowing Jor",
+    "5 · Expressive Gat",
+  ];
+  const VOICES = [
+    { id: "sitar", name: "Sitar / Veena", harmonicity: 2.5, modIdx: 5.5, attack: 0.015, decay: 0.35, sustain: 0.25, release: 2.1, portamento: 0.11, cutoff: 2600 },
+    { id: "bansuri", name: "Bansuri Flute", harmonicity: 1.0, modIdx: 1.4, attack: 0.16, decay: 0.22, sustain: 0.78, release: 1.3, portamento: 0.2, cutoff: 1750 },
+    { id: "esraj", name: "Esraj Bowed", harmonicity: 1.5, modIdx: 2.8, attack: 0.22, decay: 0.28, sustain: 0.72, release: 1.5, portamento: 0.24, cutoff: 1450 },
+    { id: "harmonium", name: "Harmonium", harmonicity: 2.0, modIdx: 3.4, attack: 0.06, decay: 0.2, sustain: 0.68, release: 1.25, portamento: 0.04, cutoff: 1850 },
+  ];
+  const TABLA_EXPRESSION_HINTS = [
+    { short: "Theka", desc: "Steady theka" },
+    { short: "Tinted", desc: "Light bol colour" },
+    { short: "Khartal", desc: "Gentle rela & teka" },
+    { short: "Baithak", desc: "Human solo phrasing" },
+    { short: "Gat", desc: "Phrases & mukhra" },
+    { short: "Kaidaa", desc: "Denser clusters" },
+    { short: "Layakari", desc: "Full cadence" },
+  ];
+  const ORNAMENT_IDS = ["ornRela", "ornChakkardar", "ornTeka", "ornMukhra", "ornTihai", "ornPhrase", "ornVariation", "ornKhali"];
 
-const TABLA_ORNAMENTS = {
-  teentaal: { relas: [["dha","tin","dha","tin"],["dhin","tin","dhin","tin"],["dha","dhin","dha","dhin"],["tin","dha","tin","dha"]], tekas: [["tin","na","tin","na"],["ti","na","ti","na"],["tin","tin","na","ka"],["ta","tin","ta","tin"]], variations: { dhin: ["dhin","tun"], ta: ["ta","tin"], tin: ["tin","ti"] } },
-  ektaal: { relas: [["dhin","dhin","dha","ge"],["dha","ge","dhin","dhin"],["dhin","tin","dhin","na"]], tekas: [["tin","na","kat","ta"],["na","ge","na","ge"],["tin","na","tin","na"]], variations: { ge: ["ge","ka"], dhin: ["dhin","tun"], ta: ["ta","tin"] } },
-  jhaptal: { relas: [["dhi","na","dhi","dhi"],["dhi","dhi","na","ti"],["na","dhi","dhi","na"]], tekas: [["ti","na","dhi","na"],["tin","na","tin","na"],["na","ti","na","ti"]], variations: { dhi: ["dhi","dhin"], ti: ["ti","tin"], na: ["na","tin"] } },
-  rupak: { relas: [["tin","tin","na","dhin"],["dhin","na","dhin","na"],["tin","na","tin","na"]], tekas: [["tin","na","tin","na"],["na","dhin","na","dhin"],["tin","tin","na","ka"]], variations: { tin: ["tin","ti"], dhin: ["dhin","tun"], na: ["na","tin"] } },
-  dadra: { relas: [["dha","dhin","na","dha"],["dhin","na","dha","tin"],["dha","tin","na","dha"]], tekas: [["tin","na","tin","na"],["na","tin","na","tin"],["dha","tin","na","ka"]], variations: { dhin: ["dhin","tun"], tin: ["tin","ti"], na: ["na","tin"] } },
-  keherwa: { relas: [["dha","ge","na","tin"],["ge","na","tin","na"],["dha","dhin","na","tin"]], tekas: [["na","ka","dhin","na"],["tin","na","ka","dhin"],["na","tin","na","ka"]], variations: { ge: ["ge","ka"], dhin: ["dhin","tun"], tin: ["tin","ti"] } },
-  deepchandi: { relas: [["dha","dha","dhin","ta"],["dhin","ta","ke","na"],["dha","dhin","ta","dha"]], tekas: [["ke","na","ti","dha"],["ti","dha","dhin","ta"],["na","ti","na","ti"]], variations: { dhin: ["dhin","tun"], ta: ["ta","tin"], ti: ["ti","tin"] } },
-};
-
-const TABLA_EXPRESSION_HINTS = [
-  "Theka — steady, almost no ornament",
-  "Tinted — occasional bol colour",
-  "Khartal — light rela & teka",
-  "Solo — human baithak phrasing",
-  "Gat feel — phrases & mukhra",
-  "Kaidaa — denser ornament clusters",
-  "Layakari — full speed & cadence",
-];
-
-const ORNAMENT_TOGGLE_IDS = ["ornRela","ornChakkardar","ornTeka","ornMukhra","ornTihai","ornPhrase","ornVariation","ornKhali"];
-const ROOTS = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-const SWARA_LABEL = ["Sa","r","R","g","G","m","M♯","P","d","D","n","N"];
-
-function swaraLabel(semitone) { return SWARA_LABEL[((semitone % 12) + 12) % 12]; }
-
-let droneSynth, loopSynth, droneChain, loopChain, reverb, droneGain, loopGain, tablaGain;
-let bayan, dayan, tik, tablaSeq = null, loopInterval = null;
-let running = false, audioReady = false, matraIdx = 0, dynamicTablaCycle = null;
-
-const ragaEl = document.getElementById("raga");
-const rootEl = document.getElementById("root");
-const taalEl = document.getElementById("taal");
-const swaraLine = document.getElementById("swara-line");
-const taalLine = document.getElementById("taal-line");
-const statusEl = document.getElementById("status");
-
-Object.entries(RAGAS).forEach(([id, r]) => ragaEl.append(new Option(r.name, id)));
-ROOTS.forEach((n) => rootEl.append(new Option(n, n)));
-Object.entries(TAALS).forEach(([id, t]) => taalEl.append(new Option(`${t.name} (${t.matras})`, id)));
-
-function rootMidi() { return 48 + ROOTS.indexOf(rootEl.value); }
-function currentRaga() { return RAGAS[ragaEl.value]; }
-function currentTimbre() { return TIMBRE[currentRaga().timbre] || TIMBRE.mellow; }
-function noteFreq(semitoneFromSa, octaveAdd = 0) {
-  const r = currentRaga();
-  const midi = rootMidi() + semitoneFromSa + octaveAdd;
-  const cents = (r.shruti && r.shruti[semitoneFromSa]) || 0;
-  return Tone.Frequency(midi, "midi").transpose(cents).toFrequency();
-}
-function currentTaal() { return TAALS[taalEl.value]; }
-function dynamicTablaEnabled() { return document.getElementById("tablaDynamic").checked; }
-function tablaExpressionLevel() { return +document.getElementById("tablaExpression").value; }
-function tablaOrnamentMask() {
-  return {
-    rela: document.getElementById("ornRela").checked,
-    chakkardar: document.getElementById("ornChakkardar").checked,
-    teka: document.getElementById("ornTeka").checked,
-    mukhra: document.getElementById("ornMukhra").checked,
-    tihai: document.getElementById("ornTihai").checked,
-    phrase: document.getElementById("ornPhrase").checked,
-    variation: document.getElementById("ornVariation").checked,
-    rest: document.getElementById("ornKhali").checked,
+  const TIMBRE_MULT = {
+    bright: 1.2,
+    mellow: 1.0,
+    dark: 0.78,
   };
-}
-function buildTablaWeights() {
-  const level = tablaExpressionLevel();
-  const t = (level - 1) / 6;
-  const mask = tablaOrnamentMask();
-  const on = (key, amount) => amount * (mask[key] ? 1 : 0);
-  return {
-    level, t, label: TABLA_EXPRESSION_HINTS[level - 1],
-    weights: {
-      rela: on("rela", 0.02 + t * 0.2),
-      chakkardar: on("chakkardar", t > 0.65 ? (t - 0.65) * 0.45 : 0),
-      teka: on("teka", 0.04 + t * 0.18),
-      phrase: on("phrase", t > 0.35 ? (t - 0.35) * 0.22 : 0),
-      mukhra: on("mukhra", t > 0.45 ? (t - 0.45) * 0.28 : 0),
-      tihai: on("tihai", t > 0.55 ? (t - 0.55) * 0.22 : 0),
-      variation: on("variation", 0.08 + t * 0.22),
-      rest: on("rest", 0.02 + t * 0.1),
-    },
+
+  // Application State
+  const state = {
+    samayAuto: true,
+    currentHour: new Date().getHours(),
+    praharId: getPraharForHour(new Date().getHours()).id,
+    ragaId: getDefaultRagaForHour(new Date().getHours()).id,
+    ragaFilter: "samay", // "samay" | "Hindustani" | "Carnatic"
+    rootIdx: 1, // Default C# (Kali 1 — classic concert sitar/vocal root)
+    bpm: 80,
+    alapLevel: 3, // 1..5
+    voiceIdx: 0, // 0..3
+    taalId: "teentaal",
+    droneOn: true,
+    ragaOn: true,
+    tablaOn: true,
+    droneVol: 44,
+    loopVol: 85,
+    tablaVol: 68,
+    tablaDynamic: true,
+    tablaExpression: 4,
+    unlinkTablaTempo: false,
+    tablaBpm: 120,
+    playing: true,
+    audioAwake: false,
+    audioReady: false,
+    lastSemitone: 0,
+    phraseQueue: [],
+    phraseStepTimer: null,
+    tanpuraTimer: null,
+    tanpuraIdx: 0,
+    dynamicCycle: null,
+    matraIdx: 0,
   };
-}
-function tablaTempoFactor() {
-  const bpm = tablaBpm();
-  if (bpm <= 120) return 1;
-  return Math.max(0.35, 1 - (bpm - 120) / 160);
-}
-function applyTempoToWeights(weights) {
-  const f = tablaTempoFactor();
-  const out = {};
-  for (const [k, v] of Object.entries(weights)) {
-    out[k] = k === "rest" ? v * (1 + (1 - f) * 0.5) : v * f;
+
+  // Audio Graph Handles
+  let masterGain, reverb, droneGain, loopGain, tablaGain;
+  let dronePadSynth, dronePadFilter, tanpuraPluck, tanpuraFilter;
+  let melodySynth, melodyFilter, andolanLfo;
+  let bayan, dayan, tik, tablaSeq = null;
+  let soundFadeTimeout = null;
+
+  // Tapestry Instance
+  const tapestry = RagaTapestry.create(document.getElementById("tapestry"));
+
+  // DOM Elements
+  const clockReadout = document.getElementById("clockReadout");
+  const praharReadout = document.getElementById("praharReadout");
+  const samayBtn = document.getElementById("samayBtn");
+  const samayLabel = document.getElementById("samayLabel");
+  const audioChip = document.getElementById("audioChip");
+  const audioChipText = document.getElementById("audioChipText");
+  const gestureVeil = document.getElementById("gestureVeil");
+  const rosetteBtn = document.getElementById("rosetteBtn");
+  const rosetteRaga = document.getElementById("rosetteRaga");
+  const rosetteAction = document.getElementById("rosetteAction");
+  const jawariReadout = document.getElementById("jawariReadout");
+  const tumbaBowl = document.getElementById("tumbaBowl");
+  const samayChakraSvg = document.getElementById("samayChakraSvg");
+  const pardaRail = document.getElementById("pardaRail");
+  const liveSwaraBadge = document.getElementById("liveSwaraBadge");
+  const plaqueRagaName = document.getElementById("plaqueRagaName");
+  const plaqueRagaScript = document.getElementById("plaqueRagaScript");
+  const plaqueMeta = document.getElementById("plaqueMeta");
+  const plaqueRasa = document.getElementById("plaqueRasa");
+  const plaqueSwaras = document.getElementById("plaqueSwaras");
+  const droneStringBadge = document.getElementById("droneStringBadge");
+  const voiceBusBadge = document.getElementById("voiceBusBadge");
+  const taalBusBadge = document.getElementById("taalBusBadge");
+  const ragaListEl = document.getElementById("ragaList");
+  const taalSelectEl = document.getElementById("taalSelect");
+  const bolRibbonEl = document.getElementById("bolRibbon");
+  const bayanBtn = document.getElementById("bayanBtn");
+  const dayanBtn = document.getElementById("dayanBtn");
+  const bayanExprLabel = document.getElementById("bayanExprLabel");
+  const bayanCaption = document.getElementById("bayanCaption");
+  const dayanMatraCounter = document.getElementById("dayanMatraCounter");
+  const dayanBol = document.getElementById("dayanBol");
+  const dayanCaption = document.getElementById("dayanCaption");
+  const ornamentDrawer = document.getElementById("ornamentDrawer");
+  const ornamentsBtn = document.getElementById("ornamentsBtn");
+  const gramArohana = document.getElementById("gramArohana");
+  const gramAvarohana = document.getElementById("gramAvarohana");
+  const gramPakad = document.getElementById("gramPakad");
+  const gramVadi = document.getElementById("gramVadi");
+  const gramShruti = document.getElementById("gramShruti");
+
+  // ─── Pitch & 22-Shruti Just Intonation Helpers ─────────────────────────────
+  function currentRaga() {
+    return RAGA_CATALOG[state.ragaId] || RAGA_CATALOG.yaman;
   }
-  return out;
-}
-function pickRandom(list) { return list[Math.floor(Math.random() * list.length)]; }
-function vibhagEnds(taal) {
-  const parts = taal.vibhag.split("+").map(Number);
-  const starts = [0];
-  let pos = 0;
-  for (let i = 0; i < parts.length - 1; i++) { pos += parts[i]; starts.push(pos); }
-  return starts.map((start, i, arr) => ((arr[i + 1] == null ? taal.matras : arr[i + 1]) - 1));
-}
-function weightedPick(weights, keys) {
-  const total = keys.reduce((s, k) => s + (weights[k] || 0), 0);
-  if (total <= 0) return null;
-  let roll = Math.random() * total;
-  for (const k of keys) { roll -= weights[k] || 0; if (roll <= 0) return k; }
-  return keys[keys.length - 1];
-}
-function generateDynamicCycle(taalId) {
-  const t = TAALS[taalId];
-  const orn = TABLA_ORNAMENTS[taalId];
-  const lightSet = new Set(t.light || []);
-  const vibEnds = new Set(vibhagEnds(t));
-  const { weights: raw } = buildTablaWeights();
-  const weights = applyTempoToWeights(raw);
-  const cycle = [];
-  for (let i = 0; i < t.matras; i++) {
-    const baseBol = t.bols[i];
-    const isSam = i === 0;
-    const isLight = lightSet.has(i);
-    const isEnd = vibEnds.has(i);
-    if (isSam) { cycle.push({ type: "bol", bol: baseBol }); continue; }
-    if (isLight && weights.rest > 0 && Math.random() < weights.rest * 0.35) {
-      cycle.push({ type: "rest" }); continue;
+
+  function currentPrahar() {
+    return PRAHARS.find((p) => p.id === state.praharId) || getPraharForHour(state.currentHour);
+  }
+
+  function currentVoice() {
+    return VOICES[state.voiceIdx] || VOICES[0];
+  }
+
+  function currentTaal() {
+    return TAALS[state.taalId] || TAALS.teentaal;
+  }
+
+  function rootMidi() {
+    return 48 + state.rootIdx; // C3..B3 concert register
+  }
+
+  function swaraLabel(semitone) {
+    const m = ((semitone % 12) + 12) % 12;
+    const label = SWARA_META[m] ? SWARA_META[m].short : "Sa";
+    if (semitone < 0) return label + "̣";
+    if (semitone >= 12) return label + "'";
+    return label;
+  }
+
+  function swaraCents(semitoneFromSa, raga) {
+    const mod = ((semitoneFromSa % 12) + 12) % 12;
+    if (raga && raga.shruti && typeof raga.shruti[mod] === "number") {
+      return raga.shruti[mod];
     }
-    const body = !isEnd && !isSam;
-    const w = body ? weights : { ...weights, mukhra: 0, tihai: 0, phrase: 0 };
-    const choice = weightedPick(w, ["rela","chakkardar","teka","phrase","mukhra","tihai","variation"]);
-    if (choice === "rela" && orn.relas.length) cycle.push({ type: "rela", strokes: pickRandom(orn.relas).slice() });
-    else if (choice === "chakkardar" && orn.relas.length) cycle.push({ type: "chakkardar", strokes: pickRandom(orn.relas).slice() });
-    else if (choice === "teka" && orn.tekas.length) cycle.push({ type: "teka", strokes: pickRandom(orn.tekas).slice() });
-    else if (choice === "variation" && orn.variations[baseBol]) cycle.push({ type: "bol", bol: pickRandom(orn.variations[baseBol]) });
-    else cycle.push({ type: "bol", bol: baseBol });
+    return JUST_CENTS[mod] || 0;
   }
-  return cycle;
-}
-function bolSequenceLabel(cycle) {
-  return cycle.map((ev) => ev.type === "bol" ? ev.bol : ev.type === "rest" ? "·" : `(${ev.strokes.join("-")})`).join(" ");
-}
-function updateTablaDynamicControls() {
-  document.getElementById("tablaDynamicControls").classList.toggle("hidden", !dynamicTablaEnabled());
-}
-function updateExpressionHint() {
-  document.getElementById("tabla-expression-hint").textContent = TABLA_EXPRESSION_HINTS[tablaExpressionLevel() - 1];
-}
-function onTablaDynamicSettingsChange() {
-  updateExpressionHint();
-  dynamicTablaCycle = dynamicTablaEnabled() ? generateDynamicCycle(taalEl.value) : null;
-  updateLines();
-  if (running && tablaEnabled()) rebuildTablaSeq();
-}
-function updateLines() {
-  const r = currentRaga();
-  const t = currentTaal();
-  swaraLine.textContent = `${r.swaras} · shruti tuning · ${r.timbre} harmonium`;
-  if (dynamicTablaEnabled() && dynamicTablaCycle) {
-    taalLine.textContent = `${t.matras} matras (${t.vibhag}) · ${bolSequenceLabel(dynamicTablaCycle)}`;
-  } else {
-    taalLine.textContent = `${t.matras} matras (${t.vibhag}) · ${t.display}`;
+
+  function noteFreq(semitoneFromSa, octaveAdd = 0, extraCents = 0) {
+    const r = currentRaga();
+    const midi = rootMidi() + semitoneFromSa + octaveAdd;
+    const cents = swaraCents(semitoneFromSa, r) + extraCents;
+    return 440 * Math.pow(2, (midi - 69 + cents / 100) / 12);
   }
-}
-ragaEl.onchange = () => { updateLines(); applyRagaTimbre(); if (running) syncDrone(); if (running) statusEl.textContent = "Playing — " + playbackLabel(); };
-taalEl.onchange = () => { dynamicTablaCycle = dynamicTablaEnabled() ? generateDynamicCycle(taalEl.value) : null; updateLines(); if (running) rebuildTablaSeq(); };
-document.getElementById("tablaDynamic").onchange = () => { updateTablaDynamicControls(); onTablaDynamicSettingsChange(); };
-document.getElementById("tablaExpression").oninput = onTablaDynamicSettingsChange;
-ORNAMENT_TOGGLE_IDS.forEach((id) => { document.getElementById(id).onchange = onTablaDynamicSettingsChange; });
-updateTablaDynamicControls();
-updateExpressionHint();
-updateLines();
 
-function pickLoopNote() {
-  const r = currentRaga(), t = currentTimbre(), notes = r.notes, roll = Math.random();
-  let sem;
-  if (roll < 0.26) sem = 0; else if (roll < 0.48) sem = r.vadi; else if (roll < 0.62) sem = r.samvadi;
-  else sem = notes[Math.floor(Math.random() * notes.length)];
-  return { freq: noteFreq(sem, Math.random() < t.sparseOct ? 12 : 0), vel: t.loopVel * (0.85 + Math.random() * 0.2) };
-}
-
-function playBol(bol, time, matraIndex, { ornament = false, accent = 1 } = {}) {
-  const t = currentTaal();
-  const lightSet = new Set(t.light || []);
-  const isLight = lightSet.has(matraIndex);
-  const isSam = matraIndex === 0;
-  let vel = (isSam ? 0.95 : isLight ? 0.42 : 0.72) * accent;
-  if (ornament) vel *= 0.82;
-  switch (bol) {
-    case "dha": bayan.triggerAttackRelease("C1", "16n", time, vel); break;
-    case "dhin": case "dhi": bayan.triggerAttackRelease("D1", "16n", time, vel * 0.85); dayan.triggerAttackRelease("A4", "32n", time, vel * 0.35); break;
-    case "ge": case "ka": bayan.triggerAttackRelease("G1", "32n", time, vel * 0.5); break;
-    case "ta": case "tin": case "ti": case "tun": tik.triggerAttackRelease("16n", time, vel * (bol === "tin" ? 0.55 : 0.65)); dayan.triggerAttackRelease("C5", "32n", time, vel * 0.3); break;
-    case "na": dayan.triggerAttackRelease("G4", "16n", time, vel * 0.55); break;
-    case "kat": tik.triggerAttackRelease("32n", time, vel * 0.5); break;
-    case "ke": bayan.triggerAttackRelease("F1", "32n", time, vel * 0.45); break;
-    default: break;
+  function effectiveTablaBpm() {
+    return state.unlinkTablaTempo ? state.tablaBpm : state.bpm;
   }
-}
 
-function playMatraEvent(event, time, matraIndex) {
-  if (event.type === "bol") { playBol(event.bol, time, matraIndex); return; }
-  if (event.type === "rest") return;
-  const strokes = event.strokes;
-  const matraDur = Tone.Time("4n").toSeconds();
-  const sub = matraDur / strokes.length;
-  const accent = event.type === "rela" ? 0.94 : event.type === "chakkardar" ? 0.9 : 0.88;
-  strokes.forEach((bol, j) => {
-    const jitter = (Math.random() - 0.5) * 0.012;
-    playBol(bol, time + j * sub + jitter, matraIndex, { ornament: true, accent });
-  });
-}
-
-function makeHarmonium(dest, { drone = false } = {}) {
-  const preset = currentTimbre();
-  const vib = new Tone.Vibrato({ frequency: 5.2, depth: preset.vibDepth, wet: 0.22 });
-  const chorus = new Tone.Chorus({ frequency: 1.1, delayTime: 4.2, depth: 0.35, wet: preset.chorusWet }).start();
-  const filt = new Tone.Filter({ frequency: drone ? preset.droneFilter : preset.loopFilter, type: "lowpass", rolloff: -24, Q: drone ? 1.7 : 2.2 });
-  const trem = new Tone.Tremolo({ frequency: drone ? 3 : 4.2, depth: drone ? 0.05 : 0.035, wet: drone ? 0.18 : 0.1 }).start();
-  const synth = new Tone.PolySynth(Tone.AMSynth, {
-    harmonicity: drone ? preset.harmonicityDr : preset.harmonicityLp,
-    oscillator: { type: "sawtooth" },
-    envelope: drone ? { attack: 1.5, decay: 0.38, sustain: 0.92, release: 3.4 } : { attack: preset.loopAttack, decay: 0.2, sustain: 0.6, release: preset.loopRelease },
-    modulation: { type: "sine" },
-    modulationEnvelope: { attack: 0.04, decay: 0.14, sustain: drone ? 0.42 : 0.28, release: 0.65 },
-    volume: drone ? -6 : -4,
-  });
-  synth.chain(vib, chorus, filt, trem, dest);
-  return { synth, filter: filt, vib, chorus, trem, drone };
-}
-
-function applyRagaTimbre() {
-  if (!loopChain || !droneChain) return;
-  const p = currentTimbre(), ramp = 0.4;
-  droneChain.filter.frequency.rampTo(p.droneFilter, ramp);
-  loopChain.filter.frequency.rampTo(p.loopFilter, ramp);
-  loopChain.vib.depth = p.vibDepth;
-  loopChain.chorus.wet.value = p.chorusWet;
-  droneChain.synth.set({ harmonicity: p.harmonicityDr });
-  loopChain.synth.set({ harmonicity: p.harmonicityLp, envelope: { attack: p.loopAttack, decay: 0.2, sustain: 0.6, release: p.loopRelease } });
-}
-
-async function ensureAudio() {
-  await Tone.start();
-  if (audioReady) return;
-  const master = new Tone.Gain(1).toDestination();
-  reverb = new Tone.Reverb({ decay: 7, wet: 0.22 });
-  await reverb.generate();
-  reverb.connect(master);
-  droneGain = new Tone.Gain(0).connect(reverb);
-  loopGain = new Tone.Gain(0).connect(reverb);
-  tablaGain = new Tone.Gain(0).connect(reverb);
-  droneChain = makeHarmonium(droneGain, { drone: true });
-  loopChain = makeHarmonium(loopGain, { drone: false });
-  droneSynth = droneChain.synth;
-  loopSynth = loopChain.synth;
-  applyRagaTimbre();
-  bayan = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 5, oscillator: { type: "sine" }, envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.15 } }).connect(tablaGain);
-  dayan = new Tone.MetalSynth({ frequency: 280, envelope: { attack: 0.001, decay: 0.08, release: 0.01 }, harmonicity: 4.5, modulationIndex: 20, resonance: 5000, octaves: 1.2, volume: -14 }).connect(tablaGain);
-  tik = new Tone.NoiseSynth({ noise: { type: "white" }, envelope: { attack: 0.001, decay: 0.04, sustain: 0 } }).connect(tablaGain);
-  audioReady = true;
-}
-
-function sessionBpm() { return +document.getElementById("sessionTempo").value; }
-function tablaBpm() { return document.getElementById("unlinkTablaTempo").checked ? +document.getElementById("tablaTempo").value : sessionBpm(); }
-function setTablaTransportBpm() { Tone.Transport.bpm.value = tablaBpm(); }
-function updateTablaTempoRow() { document.getElementById("tablaTempoRow").classList.toggle("hidden", !document.getElementById("unlinkTablaTempo").checked); }
-document.getElementById("unlinkTablaTempo").onchange = () => { updateTablaTempoRow(); setTablaTransportBpm(); if (running) rebuildTablaSeq(); };
-document.getElementById("sessionTempo").onchange = () => { setTablaTransportBpm(); if (running) { scheduleLoop(); if (dynamicTablaEnabled()) { dynamicTablaCycle = generateDynamicCycle(taalEl.value); rebuildTablaSeq(); } } };
-document.getElementById("tablaTempo").onchange = () => { setTablaTransportBpm(); if (running) { if (dynamicTablaEnabled()) dynamicTablaCycle = generateDynamicCycle(taalEl.value); rebuildTablaSeq(); } };
-updateTablaTempoRow();
-
-function shouldDrone() { return document.getElementById("droneOn").checked; }
-function droneGainLevel() { return (+document.getElementById("droneVol").value / 100) * 0.85; }
-
-function rebuildTablaSeq() {
-  if (tablaSeq) { tablaSeq.stop(); tablaSeq.dispose(); tablaSeq = null; }
-  if (!tablaEnabled() || !running) return;
-  const t = currentTaal();
-  if (!dynamicTablaCycle && dynamicTablaEnabled()) dynamicTablaCycle = generateDynamicCycle(taalEl.value);
-  const seqData = dynamicTablaEnabled() && dynamicTablaCycle ? dynamicTablaCycle : t.bols.map((bol) => ({ type: "bol", bol }));
-  matraIdx = 0;
-  tablaSeq = new Tone.Sequence((time, event) => {
-    const i = matraIdx % t.matras;
-    if (typeof event === "string") playBol(event, time, i);
-    else playMatraEvent(event, time, i);
-    matraIdx++;
-  }, seqData, "4n");
-  tablaSeq.loop = true;
-  tablaSeq.humanize = false;
-  tablaSeq.start(0);
-}
-
-function ragaEnabled() { return document.getElementById("ragaOn").checked; }
-function tablaEnabled() { return document.getElementById("tablaOn").checked; }
-function stopRaga() { clearInterval(loopInterval); loopInterval = null; if (loopSynth) loopSynth.releaseAll(); }
-function stopDrone() { if (droneSynth) droneSynth.releaseAll(); }
-function syncDrone() {
-  if (!droneSynth || !running) return;
-  if (shouldDrone()) { droneSynth.releaseAll(); droneSynth.triggerAttack([noteFreq(0, -12), noteFreq(0, 0), noteFreq(7, 0)], Tone.now(), 0.92); }
-  else stopDrone();
-}
-function scheduleLoop() {
-  clearInterval(loopInterval); loopInterval = null;
-  if (!ragaEnabled() || !running) return;
-  const bpm = sessionBpm(), density = +document.getElementById("density").value, t = currentTimbre();
-  const ms = (60 / bpm) * 1000 * (6.5 - density) * 0.55;
-  loopInterval = setInterval(() => {
-    if (!running || !ragaEnabled()) return;
-    const n = pickLoopNote();
-    loopSynth.triggerAttackRelease(n.freq, "8n", Tone.now(), n.vel);
-  }, Math.max(220, ms * (t.sparseOct < 0.12 ? 1.35 : 1)));
-}
-function playbackLabel() {
-  const parts = [];
-  if (shouldDrone()) parts.push("drone");
-  if (ragaEnabled()) { const r = currentRaga(); parts.push(`${r.name} (${r.timbre}, vadi ${swaraLabel(r.vadi)}, samvadi ${swaraLabel(r.samvadi)})`); }
-  if (tablaEnabled()) {
-    const taalLabel = currentTaal().name;
-    if (dynamicTablaEnabled()) parts.push(`${taalLabel} · ${TABLA_EXPRESSION_HINTS[tablaExpressionLevel() - 1].split(" — ")[0]}`);
-    else parts.push(taalLabel);
+  // ─── Tapestry Focal Alignment behind Tumba ─────────────────────────────────
+  function syncTapestryFocal() {
+    if (!tumbaBowl || !window.innerWidth || !window.innerHeight) return;
+    const rect = tumbaBowl.getBoundingClientRect();
+    if (rect.width > 0) {
+      const nx = Math.max(0.15, Math.min(0.85, (rect.left + rect.width * 0.5) / window.innerWidth));
+      const ny = Math.max(0.15, Math.min(0.85, (rect.top + rect.height * 0.5) / window.innerHeight));
+      tapestry.setFocalNormalized(nx, ny);
+    }
   }
-  return parts.length ? parts.join(" · ") : "nothing enabled";
-}
-function setVolumes() {
-  if (!droneGain) return;
-  droneGain.gain.rampTo(shouldDrone() ? droneGainLevel() : 0, 0.2);
-  loopGain.gain.rampTo(ragaEnabled() ? +document.getElementById("loopVol").value / 100 * 0.8 : 0, 0.2);
-  tablaGain.gain.rampTo(tablaEnabled() ? +document.getElementById("tablaVol").value / 100 * 0.9 : 0, 0.2);
-}
-function onMixChange() {
-  setVolumes();
-  if (!running) return;
-  syncDrone();
-  if (ragaEnabled()) scheduleLoop(); else stopRaga();
-  if (tablaEnabled()) rebuildTablaSeq();
-  else if (tablaSeq) { tablaSeq.stop(); tablaSeq.dispose(); tablaSeq = null; }
-  statusEl.textContent = "Playing — " + playbackLabel();
-}
-["droneVol","loopVol","density","tablaVol"].forEach((id) => {
-  document.getElementById(id).oninput = () => { setVolumes(); if (!running) return; if (id === "droneVol") syncDrone(); if (id === "density" && ragaEnabled()) scheduleLoop(); };
-});
-["ragaOn","tablaOn","droneOn"].forEach((id) => { document.getElementById(id).onchange = onMixChange; });
+  window.addEventListener("resize", syncTapestryFocal);
 
-document.getElementById("start").onclick = async () => {
-  const startBtn = document.getElementById("start");
-  if (!ragaEnabled() && !tablaEnabled() && !shouldDrone()) { statusEl.textContent = "Enable loop, tabla, and/or drone, then press Start."; return; }
-  try {
-    startBtn.disabled = true;
-    statusEl.textContent = "Starting audio…";
-    await ensureAudio();
-    running = true;
-    dynamicTablaCycle = dynamicTablaEnabled() ? generateDynamicCycle(taalEl.value) : null;
-    setTablaTransportBpm();
+  // ─── Dynamic Tabla Ornaments Generator (Canonical Theka + Baithak) ──────────
+  function vibhagEnds(taal) {
+    const parts = taal.vibhag.split("+").map(Number);
+    const starts = [0];
+    let pos = 0;
+    for (let i = 0; i < parts.length - 1; i++) {
+      pos += parts[i];
+      starts.push(pos);
+    }
+    return starts.map((s, i, arr) => ((arr[i + 1] == null ? taal.matras : arr[i + 1]) - 1));
+  }
+
+  function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function weightedPick(weights, keys) {
+    const total = keys.reduce((s, k) => s + (weights[k] || 0), 0);
+    if (total <= 0) return null;
+    let roll = Math.random() * total;
+    for (const k of keys) {
+      roll -= weights[k] || 0;
+      if (roll <= 0) return k;
+    }
+    return keys[keys.length - 1];
+  }
+
+  function buildTablaWeights() {
+    const level = state.tablaExpression;
+    const t = (level - 1) / 6;
+    const on = (id, amount) => amount * (document.getElementById(id).checked ? 1 : 0);
+    const raw = {
+      rela: on("ornRela", 0.02 + t * 0.2),
+      chakkardar: on("ornChakkardar", t > 0.65 ? (t - 0.65) * 0.45 : 0),
+      teka: on("ornTeka", 0.04 + t * 0.18),
+      phrase: on("ornPhrase", t > 0.35 ? (t - 0.35) * 0.22 : 0),
+      mukhra: on("ornMukhra", t > 0.45 ? (t - 0.45) * 0.28 : 0),
+      tihai: on("ornTihai", t > 0.55 ? (t - 0.55) * 0.22 : 0),
+      variation: on("ornVariation", 0.08 + t * 0.22),
+      rest: on("ornKhali", 0.02 + t * 0.1),
+    };
+    const bpm = effectiveTablaBpm();
+    const f = bpm <= 120 ? 1 : Math.max(0.35, 1 - (bpm - 120) / 160);
+    const out = {};
+    for (const [k, v] of Object.entries(raw)) {
+      out[k] = k === "rest" ? v * (1 + (1 - f) * 0.5) : v * f;
+    }
+    return out;
+  }
+
+  function generateDynamicCycle(taalId) {
+    const t = TAALS[taalId] || TAALS.teentaal;
+    const orn = TABLA_ORNAMENTS[taalId] || TABLA_ORNAMENTS.teentaal;
+    const lightSet = new Set(t.light || []);
+    const vibEnds = new Set(vibhagEnds(t));
+    const weights = buildTablaWeights();
+    const cycle = [];
+    for (let i = 0; i < t.matras; i++) {
+      const baseBol = t.bols[i];
+      const isSam = i === 0;
+      const isLight = lightSet.has(i);
+      const isEnd = vibEnds.has(i);
+      if (isSam) {
+        cycle.push({ type: "bol", bol: baseBol });
+        continue;
+      }
+      if (isLight && weights.rest > 0 && Math.random() < weights.rest * 0.35) {
+        cycle.push({ type: "rest" });
+        continue;
+      }
+      const body = !isEnd && !isSam;
+      const w = body ? weights : { ...weights, mukhra: 0, tihai: 0, phrase: 0 };
+      const choice = weightedPick(w, ["rela", "chakkardar", "teka", "phrase", "mukhra", "tihai", "variation"]);
+      if (choice === "rela" && orn.relas.length) cycle.push({ type: "rela", strokes: pickRandom(orn.relas).slice() });
+      else if (choice === "chakkardar" && orn.relas.length) cycle.push({ type: "chakkardar", strokes: pickRandom(orn.relas).slice() });
+      else if (choice === "teka" && orn.tekas.length) cycle.push({ type: "teka", strokes: pickRandom(orn.tekas).slice() });
+      else if (choice === "variation" && orn.variations[baseBol]) cycle.push({ type: "bol", bol: pickRandom(orn.variations[baseBol]) });
+      else cycle.push({ type: "bol", bol: baseBol });
+    }
+    return cycle;
+  }
+
+  function bolSequenceLabel(cycle) {
+    return cycle.map((ev) => (ev.type === "bol" ? ev.bol : ev.type === "rest" ? "·" : `(${ev.strokes.join("-")})`)).join(" ");
+  }
+
+  // ─── Tone.js Classical Synthesis Engine ─────────────────────────────────────
+  async function ensureAudio() {
+    if (typeof Tone === "undefined") return false;
+    await Tone.start();
+    if (state.audioReady) {
+      state.audioAwake = Tone.context.state === "running";
+      return state.audioAwake;
+    }
+
+    masterGain = new Tone.Gain(0).toDestination();
+    reverb = new Tone.Reverb({ decay: 5.5, preDelay: 0.04, wet: 0.28 }).connect(masterGain);
+    await reverb.generate();
+
+    droneGain = new Tone.Gain(0).connect(reverb);
+    loopGain = new Tone.Gain(0).connect(reverb);
+    tablaGain = new Tone.Gain(0).connect(reverb);
+
+    // 1. Warm Miraj Tanpura Bed + Cyclic 4-String Pluck
+    dronePadFilter = new Tone.Filter({ frequency: 720, type: "lowpass", rolloff: -24, Q: 1.4 }).connect(droneGain);
+    const padChorus = new Tone.Chorus({ frequency: 0.7, delayTime: 5.2, depth: 0.4, wet: 0.35 }).start().connect(dronePadFilter);
+    dronePadSynth = new Tone.PolySynth(Tone.AMSynth, {
+      harmonicity: 1.5,
+      oscillator: { type: "sawtooth" },
+      envelope: { attack: 2.2, decay: 0.4, sustain: 0.92, release: 3.5 },
+      modulation: { type: "sine" },
+      modulationEnvelope: { attack: 0.3, decay: 0.3, sustain: 0.5, release: 1.0 },
+      volume: -14,
+    }).connect(padChorus);
+
+    tanpuraFilter = new Tone.Filter({ frequency: 1450, type: "lowpass", rolloff: -12, Q: 2.2 }).connect(droneGain);
+    const jivariPeak = new Tone.Filter({ frequency: 920, type: "bandpass", Q: 1.1 }).connect(tanpuraFilter);
+    tanpuraPluck = new Tone.PolySynth(Tone.FMSynth, {
+      harmonicity: 2.0,
+      modulationIndex: 3.8,
+      oscillator: { type: "triangle" },
+      envelope: { attack: 0.02, decay: 1.6, sustain: 0.22, release: 3.2 },
+      modulation: { type: "sine" },
+      modulationEnvelope: { attack: 0.01, decay: 0.9, sustain: 0.15, release: 1.8 },
+      volume: -7,
+    }).connect(tanpuraFilter);
+    tanpuraPluck.connect(jivariPeak);
+
+    // 2. Expressive Monophonic Melodic Voice (supports meend portamento + andolan)
+    melodyFilter = new Tone.Filter({ frequency: 2200, type: "lowpass", rolloff: -24, Q: 1.6 }).connect(loopGain);
+    const melChorus = new Tone.Chorus({ frequency: 1.1, delayTime: 3.8, depth: 0.25, wet: 0.18 }).start().connect(melodyFilter);
+    melodySynth = new Tone.MonoSynth({
+      oscillator: { type: "sawtooth" },
+      filter: { Q: 2.0, type: "lowpass", rolloff: -12 },
+      envelope: { attack: 0.03, decay: 0.32, sustain: 0.45, release: 1.6 },
+      filterEnvelope: { attack: 0.02, decay: 0.38, sustain: 0.4, release: 1.1, baseFrequency: 320, octaves: 2.8 },
+      portamento: 0.12,
+      volume: -4,
+    }).connect(melChorus);
+
+    andolanLfo = new Tone.LFO({ frequency: 1.8, min: -14, max: 14 }).start();
+    andolanLfo.connect(melodySynth.detune);
+    andolanLfo.amplitude.value = 0;
+
+    // 3. Sa-Tuned Tabla / Mridangam Trio
+    bayan = new Tone.MembraneSynth({
+      pitchDecay: 0.04,
+      octaves: 3.8,
+      oscillator: { type: "sine" },
+      envelope: { attack: 0.002, decay: 0.34, sustain: 0, release: 0.16 },
+      volume: -2,
+    }).connect(tablaGain);
+
+    dayan = new Tone.MetalSynth({
+      frequency: 262,
+      envelope: { attack: 0.001, decay: 0.11, release: 0.02 },
+      harmonicity: 3.1,
+      modulationIndex: 12,
+      resonance: 3400,
+      octaves: 1.1,
+      volume: -15,
+    }).connect(tablaGain);
+
+    tik = new Tone.NoiseSynth({
+      noise: { type: "white" },
+      envelope: { attack: 0.001, decay: 0.035, sustain: 0 },
+      volume: -11,
+    }).connect(tablaGain);
+
+    state.audioReady = true;
+    state.audioAwake = Tone.context.state === "running";
+    applyVoiceAndRagaTimbre();
+    tuneTablaToSa();
     setVolumes();
-    if (ragaEnabled()) scheduleLoop();
-    syncDrone();
-    Tone.Transport.stop();
-    Tone.Transport.position = 0;
-    if (tablaEnabled()) Tone.Transport.start();
-    rebuildTablaSeq();
-    document.getElementById("stop").disabled = false;
-    statusEl.textContent = "Playing — " + playbackLabel();
-    statusEl.classList.add("on");
-  } catch (err) {
-    console.error(err);
-    running = false;
-    startBtn.disabled = false;
-    statusEl.textContent = "Could not start audio — try again or refresh.";
-    statusEl.classList.remove("on");
+    masterGain.gain.rampTo(state.playing ? 1 : 0, 1.1);
+    return state.audioAwake;
   }
-};
 
-document.getElementById("stop").onclick = () => {
-  running = false;
-  clearInterval(loopInterval);
-  if (tablaSeq) { tablaSeq.stop(); tablaSeq.dispose(); tablaSeq = null; }
-  Tone.Transport.stop();
-  if (droneSynth) droneSynth.releaseAll();
-  if (loopSynth) loopSynth.releaseAll();
-  document.getElementById("start").disabled = false;
-  document.getElementById("stop").disabled = true;
-  statusEl.textContent = "Stopped";
-  statusEl.classList.remove("on");
-};
+  function applyVoiceAndRagaTimbre() {
+    if (!state.audioReady) return;
+    const r = currentRaga();
+    const v = currentVoice();
+    const tMult = TIMBRE_MULT[r.timbre] || 1.0;
 
-rootEl.onchange = () => { if (running) { syncDrone(); if (ragaEnabled()) scheduleLoop(); } };
+    melodyFilter.frequency.rampTo(Math.round(v.cutoff * tMult), 0.5);
+    dronePadFilter.frequency.rampTo(r.timbre === "dark" ? 560 : r.timbre === "bright" ? 860 : 720, 0.5);
+    tanpuraFilter.frequency.rampTo(r.timbre === "dark" ? 1150 : r.timbre === "bright" ? 1750 : 1450, 0.5);
+
+    const oscType = v.id === "bansuri" ? "sine" : v.id === "harmonium" ? "sawtooth" : "triangle";
+    melodySynth.set({
+      oscillator: { type: oscType },
+      portamento: v.portamento,
+      envelope: { attack: v.attack, decay: v.decay, sustain: v.sustain, release: v.release },
+      filterEnvelope: {
+        baseFrequency: Math.round(280 * tMult),
+        octaves: v.id === "sitar" ? 3.2 : v.id === "bansuri" ? 1.8 : 2.5,
+      },
+    });
+  }
+
+  function tuneTablaToSa() {
+    if (!state.audioReady || !dayan) return;
+    const saHz = Math.max(180, Math.min(440, noteFreq(0, 12)));
+    dayan.frequency.rampTo(saHz, 0.25);
+  }
+
+  function bayanSaHz(semitoneOffset = 0) {
+    return Math.max(55, Math.min(140, noteFreq(semitoneOffset, -12)));
+  }
+
+  function dayanSaHz() {
+    return Math.max(180, Math.min(440, noteFreq(0, 12)));
+  }
+
+  function setVolumes() {
+    if (!state.audioReady) return;
+    droneGain.gain.rampTo(state.droneOn ? (state.droneVol / 100) * 0.85 : 0, 0.25);
+    loopGain.gain.rampTo(state.ragaOn ? (state.loopVol / 100) * 0.78 : 0, 0.25);
+    tablaGain.gain.rampTo(state.tablaOn ? (state.tablaVol / 100) * 0.9 : 0, 0.25);
+  }
+
+  // ─── Monotonic Tone.js Scheduling Guard ─────────────────────────────────────
+  let lastMelTime = 0;
+  let lastDroneTime = 0;
+  const lastDrumTime = { bayan: 0, dayan: 0, tik: 0 };
+  let melodyReleaseTimer = null;
+
+  function safeAudioNow(kind = "mel") {
+    if (typeof Tone === "undefined") return 0;
+    const now = Tone.now() + 0.015;
+    if (kind === "drone") {
+      lastDroneTime = Math.max(lastDroneTime + 0.003, now);
+      return lastDroneTime;
+    }
+    lastMelTime = Math.max(lastMelTime + 0.003, now);
+    return lastMelTime;
+  }
+
+  function safeDrumTime(drum, requestedTime) {
+    const t = Math.max(lastDrumTime[drum] + 0.003, Number(requestedTime) || 0);
+    lastDrumTime[drum] = t;
+    return t;
+  }
+
+  // ─── 4-String Cyclic Miraj Tanpura Engine ──────────────────────────────────
+  function stopTanpura() {
+    clearTimeout(state.tanpuraTimer);
+    state.tanpuraTimer = null;
+    try { if (dronePadSynth) dronePadSynth.releaseAll(safeAudioNow("drone")); } catch {}
+    try { if (tanpuraPluck) tanpuraPluck.releaseAll(safeAudioNow("drone")); } catch {}
+  }
+
+  function syncDrone() {
+    stopTanpura();
+    if (!state.playing || !state.droneOn) return;
+    const r = currentRaga();
+    const strSemitones = [r.droneString, 12, 12, 0]; // Pa/Ma/Ni -> Upper Sa' -> Upper Sa' -> Low Sa
+    const gapsMs = [1080, 840, 1080, 1520];
+
+    if (state.audioReady && state.audioAwake) {
+      try {
+        dronePadSynth.triggerAttack(
+          [noteFreq(0, 0), noteFreq(r.droneString, 0), noteFreq(0, 12)],
+          safeAudioNow("drone"),
+          0.55
+        );
+      } catch {}
+    }
+
+    state.tanpuraIdx = 0;
+    const stepPluck = () => {
+      if (!state.playing || !state.droneOn) return;
+      const idx = state.tanpuraIdx % 4;
+      const semi = strSemitones[idx];
+      if (state.audioReady && state.audioAwake) {
+        try {
+          tanpuraPluck.triggerAttackRelease(noteFreq(semi, 0), 2.4, safeAudioNow("drone"), idx === 3 ? 0.85 : 0.65);
+        } catch {}
+      }
+      flashStringUI(idx);
+      tapestry.triggerDronePluck(idx);
+      state.tanpuraIdx++;
+      state.tanpuraTimer = setTimeout(stepPluck, gapsMs[idx]);
+    };
+    stepPluck();
+  }
+
+  function flashStringUI(strIdx) {
+    const tStr = document.querySelector(`.t-str[data-tstr="${strIdx}"]`);
+    const dStr = document.querySelector(`.string-line[data-str="${strIdx}"]`);
+    [tStr, dStr].forEach((el) => {
+      if (!el) return;
+      el.classList.remove("plucked", "vibrate");
+      void el.offsetWidth;
+      el.classList.add(el.classList.contains("t-str") ? "plucked" : "vibrate");
+    });
+  }
+
+  // ─── Expressive Arohana / Avarohana / Pakad Melodic Phrase Sequencer ───────
+  function buildNextPhrase(r) {
+    const roll = Math.random();
+    if (roll < 0.44 && r.pakad && r.pakad.length) {
+      return pickRandom(r.pakad).slice();
+    }
+    if (roll < 0.72) {
+      const len = 3 + Math.floor(Math.random() * Math.min(4, r.arohana.length - 2));
+      const start = Math.floor(Math.random() * Math.max(1, r.arohana.length - len));
+      return r.arohana.slice(start, start + len);
+    }
+    const len = 3 + Math.floor(Math.random() * Math.min(4, r.avarohana.length - 2));
+    const start = Math.floor(Math.random() * Math.max(1, r.avarohana.length - len));
+    const desc = r.avarohana.slice(start, start + len);
+    if (desc[desc.length - 1] !== 0 && desc[desc.length - 1] !== r.vadi && Math.random() < 0.5) {
+      desc.push(Math.random() < 0.5 ? r.vadi : 0);
+    }
+    return desc;
+  }
+
+  function stopRagaLoop() {
+    clearTimeout(state.phraseStepTimer);
+    state.phraseStepTimer = null;
+    clearTimeout(melodyReleaseTimer);
+    melodyReleaseTimer = null;
+    if (andolanLfo) {
+      try { andolanLfo.amplitude.setValueAtTime(0, safeAudioNow("mel")); } catch {}
+    }
+    if (melodySynth) {
+      try { melodySynth.triggerRelease(safeAudioNow("mel")); } catch {}
+    }
+  }
+
+  function soundSwara(semitone, durationSec, velocity = 0.76, adHoc = false) {
+    const r = currentRaga();
+    const mod = ((semitone % 12) + 12) % 12;
+    const isVadi = mod === r.vadi;
+    const isSamvadi = mod === r.samvadi;
+    const prev = state.lastSemitone;
+    state.lastSemitone = mod;
+
+    if (state.audioReady && state.audioAwake && melodySynth) {
+      const hz = noteFreq(semitone, 12); // Concert middle-upper register around C4..C5
+      const hasAndolan = Array.isArray(r.andolan) && r.andolan.includes(mod);
+      const t = safeAudioNow("mel");
+      if (andolanLfo) {
+        try { andolanLfo.amplitude.rampTo(hasAndolan ? 1 : 0, 0.14); } catch {}
+      }
+      try {
+        clearTimeout(melodyReleaseTimer);
+        melodySynth.triggerAttack(hz, t, velocity);
+        const holdMs = Math.max(220, durationSec * 920);
+        melodyReleaseTimer = setTimeout(() => {
+          try { if (melodySynth) melodySynth.triggerRelease(safeAudioNow("mel")); } catch {}
+        }, holdMs);
+      } catch {}
+    }
+
+    highlightFret(mod, adHoc);
+    flashStringUI(1);
+    liveSwaraBadge.textContent = swaraLabel(semitone);
+    tapestry.triggerSwara(mod, isVadi, isSamvadi, prev, velocity);
+  }
+
+  function scheduleRagaPhraseLoop() {
+    stopRagaLoop();
+    if (!state.playing || !state.ragaOn || state.alapLevel <= 1) {
+      return;
+    }
+
+    const stepNext = () => {
+      if (!state.playing || !state.ragaOn || state.alapLevel <= 1) return;
+      const r = currentRaga();
+      if (state.phraseQueue.length === 0) {
+        state.phraseQueue = buildNextPhrase(r);
+      }
+      const st = state.phraseQueue.shift();
+      const mod = ((st % 12) + 12) % 12;
+      const isRestingNyasa = mod === 0 || mod === r.vadi || mod === r.samvadi || state.phraseQueue.length === 0;
+      const beatSec = 60 / state.bpm;
+      const densityScale = (6.4 - state.alapLevel) * 0.5;
+      const durSec = beatSec * densityScale * (isRestingNyasa ? 1.55 : 0.85) * (0.9 + Math.random() * 0.25);
+
+      soundSwara(st, durSec, isRestingNyasa ? 0.82 : 0.68, false);
+
+      // Brief breath between classical phrases
+      const breathMs = state.phraseQueue.length === 0 ? beatSec * 1000 * (1.2 + (5 - state.alapLevel) * 0.45) : durSec * 1000 * 0.88;
+      state.phraseStepTimer = setTimeout(stepNext, Math.max(260, breathMs));
+    };
+
+    stepNext();
+  }
+
+  // ─── Tabla / Mridangam Scheduler ───────────────────────────────────────────
+  function playBol(bol, time, matraIndex, { ornament = false, accent = 1 } = {}) {
+    if (!state.audioReady || !state.audioAwake) return;
+    const t = currentTaal();
+    const lightSet = new Set(t.light || []);
+    const isLight = lightSet.has(matraIndex);
+    const isSam = matraIndex === 0;
+    let vel = (isSam ? 0.94 : isLight ? 0.44 : 0.72) * accent;
+    if (ornament) vel *= 0.82;
+
+    const dHz = dayanSaHz();
+    const bLo = bayanSaHz(0);
+    const bHi = bayanSaHz(2);
+
+    switch (bol) {
+      case "dha":
+        bayan.triggerAttackRelease(bLo, "16n", safeDrumTime("bayan", time), vel);
+        dayan.triggerAttackRelease(dHz, "32n", safeDrumTime("dayan", time), vel * 0.24);
+        break;
+      case "dhin":
+      case "dhi":
+        bayan.triggerAttackRelease(bHi, "16n", safeDrumTime("bayan", time), vel * 0.85);
+        dayan.triggerAttackRelease(dHz, "16n", safeDrumTime("dayan", time), vel * 0.38);
+        break;
+      case "ge":
+      case "ka":
+        bayan.triggerAttackRelease(bLo * 1.12, "32n", safeDrumTime("bayan", time), vel * 0.52);
+        break;
+      case "ta":
+      case "tin":
+      case "ti":
+      case "tun":
+      case "ki":
+        tik.triggerAttackRelease("16n", safeDrumTime("tik", time), vel * (bol === "tin" ? 0.55 : 0.65));
+        dayan.triggerAttackRelease(dHz, "32n", safeDrumTime("dayan", time), vel * 0.34);
+        break;
+      case "na":
+        dayan.triggerAttackRelease(dHz, "16n", safeDrumTime("dayan", time), vel * 0.55);
+        break;
+      case "kat":
+        tik.triggerAttackRelease("32n", safeDrumTime("tik", time), vel * 0.5);
+        break;
+      case "ke":
+        bayan.triggerAttackRelease(bLo * 1.06, "32n", safeDrumTime("bayan", time), vel * 0.45);
+        break;
+      default:
+        break;
+    }
+  }
+
+  function playMatraEvent(event, time, matraIndex) {
+    if (event.type === "bol") {
+      playBol(event.bol, time, matraIndex);
+      return event.bol;
+    }
+    if (event.type === "rest") return "·";
+    const strokes = event.strokes;
+    const matraDur = typeof Tone !== "undefined" ? Tone.Time("4n").toSeconds() : 0.5;
+    const sub = matraDur / strokes.length;
+    const accent = event.type === "rela" ? 0.94 : event.type === "chakkardar" ? 0.9 : 0.88;
+    strokes.forEach((bol, j) => {
+      const jitter = j === 0 ? Math.random() * 0.004 : Math.max(-sub * 0.15, (Math.random() - 0.5) * 0.008);
+      playBol(bol, time + j * sub + jitter, matraIndex, { ornament: true, accent });
+    });
+    return strokes.join("-");
+  }
+
+  function triggerMatraVisual(matraIndex, matras, bolText, isSam, isKhali) {
+    dayanMatraCounter.textContent = `${matraIndex + 1} / ${matras}`;
+    let compactBol = bolText ? bolText.charAt(0).toUpperCase() + bolText.slice(1) : "·";
+    if (compactBol.includes("-")) {
+      const lead = compactBol.split("-")[0];
+      compactBol = `${lead}✦`;
+    }
+    dayanBol.textContent = compactBol;
+    [dayanBtn, bayanBtn].forEach((d) => {
+      d.classList.remove("pulse-sam", "pulse-khali", "pulse-beat");
+      void d.offsetWidth;
+      if (isSam) d.classList.add("pulse-sam");
+      else if (isKhali) d.classList.add("pulse-khali");
+      else if (d === dayanBtn) d.classList.add("pulse-beat");
+    });
+    if (isSam || isKhali || matraIndex % 2 === 0) {
+      tapestry.triggerBeat(isSam, isKhali, isSam ? 1 : 0.7);
+    }
+  }
+
+  function stopTablaSeq(haltTransport = false) {
+    if (tablaSeq) {
+      try { tablaSeq.stop(); tablaSeq.dispose(); } catch {}
+      tablaSeq = null;
+    }
+    if (haltTransport && typeof Tone !== "undefined" && Tone.Transport) {
+      try { Tone.Transport.stop(); } catch {}
+    }
+  }
+
+  function rebuildTablaSeq() {
+    stopTablaSeq(false);
+    if (!state.playing || !state.tablaOn || typeof Tone === "undefined") {
+      if (!state.playing || !state.tablaOn) stopTablaSeq(true);
+      return;
+    }
+    const t = currentTaal();
+    Tone.Transport.bpm.value = effectiveTablaBpm();
+    if (state.tablaDynamic && !state.dynamicCycle) {
+      state.dynamicCycle = generateDynamicCycle(state.taalId);
+    }
+    const seqData = state.tablaDynamic && state.dynamicCycle
+      ? state.dynamicCycle
+      : t.bols.map((bol) => ({ type: "bol", bol }));
+    const lightSet = new Set(t.light || []);
+
+    state.matraIdx = 0;
+    tablaSeq = new Tone.Sequence((time, event) => {
+      const i = state.matraIdx % t.matras;
+      const bolStr = playMatraEvent(event, time, i);
+      const isSam = i === 0;
+      const isKhali = lightSet.has(i);
+      Tone.Draw.schedule(() => {
+        if (!state.playing || !state.tablaOn) return;
+        triggerMatraVisual(i, t.matras, bolStr, isSam, isKhali);
+      }, time);
+      state.matraIdx++;
+    }, seqData, "4n");
+    tablaSeq.loop = true;
+    tablaSeq.humanize = false;
+
+    if (state.audioAwake) {
+      if (Tone.Transport.state !== "started") {
+        Tone.Transport.start("+0.03");
+      }
+      tablaSeq.start("+0.05");
+    }
+  }
+
+  // ─── UI Construction: 12 Brass Parda Frets + 8-Prahar Samay Chakra + Catalog ─
+  function buildPardaFrets() {
+    pardaRail.innerHTML = "";
+    for (let st = 0; st < 12; st++) {
+      const meta = SWARA_META[st];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "parda-fret";
+      btn.dataset.st = String(st);
+      btn.title = `Pluck ${meta.name} (${meta.carnatic})`;
+      btn.innerHTML = `<span class="fret-gem"></span><span class="fret-swara">${meta.short}</span><span class="fret-tag" data-fret-tag="${st}">${meta.name.split(" ").pop()}</span>`;
+      btn.addEventListener("click", async () => {
+        markAdHoc("Ad-hoc swara pluck");
+        await awakenAudioFromGesture();
+        soundSwara(st, 1.35, 0.9, true);
+      });
+      pardaRail.appendChild(btn);
+    }
+  }
+
+  let highlightTimer = null;
+  function highlightFret(mod, flashString) {
+    pardaRail.querySelectorAll(".parda-fret").forEach((el) => {
+      el.classList.toggle("is-sounding", Number(el.dataset.st) === mod);
+    });
+    if (flashString) flashStringUI(1);
+    clearTimeout(highlightTimer);
+    highlightTimer = setTimeout(() => {
+      pardaRail.querySelectorAll(".parda-fret.is-sounding").forEach((el) => el.classList.remove("is-sounding"));
+    }, 520);
+  }
+
+  function polarPoint(cx, cy, r, deg) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function arcPath(cx, cy, rIn, rOut, startDeg, endDeg) {
+    const [x1, y1] = polarPoint(cx, cy, rOut, startDeg);
+    const [x2, y2] = polarPoint(cx, cy, rOut, endDeg);
+    const [x3, y3] = polarPoint(cx, cy, rIn, endDeg);
+    const [x4, y4] = polarPoint(cx, cy, rIn, startDeg);
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
+  }
+
+  function buildSamayChakra() {
+    samayChakraSvg.innerHTML = "";
+    const cx = 170;
+    const cy = 170;
+    const rIn = 112;
+    const rOut = 158;
+    const ns = "http://www.w3.org/2000/svg";
+
+    const ringBg = document.createElementNS(ns, "circle");
+    ringBg.setAttribute("cx", cx);
+    ringBg.setAttribute("cy", cy);
+    ringBg.setAttribute("r", 136);
+    ringBg.setAttribute("fill", "none");
+    ringBg.setAttribute("stroke", "rgba(234,185,95,0.22)");
+    ringBg.setAttribute("stroke-width", "1");
+    samayChakraSvg.appendChild(ringBg);
+
+    PRAHARS.forEach((p, idx) => {
+      const a0 = idx * 45 + 1.8;
+      const a1 = (idx + 1) * 45 - 1.8;
+      const mid = idx * 45 + 22.5;
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", arcPath(cx, cy, rIn, rOut, a0, a1));
+      path.setAttribute("class", "prahar-arc");
+      path.setAttribute("data-prahar", p.id);
+      path.setAttribute("fill", "rgba(38, 20, 10, 0.72)");
+      path.setAttribute("stroke", "rgba(234, 185, 95, 0.28)");
+      path.setAttribute("stroke-width", "1");
+      path.setAttribute("opacity", "0.78");
+      const title = document.createElementNS(ns, "title");
+      title.textContent = `${p.name} (${p.hoursLabel}) — Default: ${RAGA_CATALOG[p.defaultRaga].name}`;
+      path.appendChild(title);
+      path.addEventListener("click", async () => {
+        await awakenAudioFromGesture();
+        selectPraharManually(p.id);
+      });
+      samayChakraSvg.appendChild(path);
+
+      const [lx, ly] = polarPoint(cx, cy, (rIn + rOut) * 0.5, mid);
+      const txt = document.createElementNS(ns, "text");
+      txt.setAttribute("x", lx.toFixed(1));
+      txt.setAttribute("y", (ly + 3).toFixed(1));
+      txt.setAttribute("text-anchor", "middle");
+      txt.setAttribute("fill", "#efe3c8");
+      txt.setAttribute("font-size", "9.5");
+      txt.setAttribute("font-weight", "600");
+      txt.setAttribute("letter-spacing", "0.04em");
+      txt.setAttribute("pointer-events", "none");
+      txt.textContent = `${String(p.startHour).padStart(2, "0")}–${String(p.endHour % 24).padStart(2, "0")}`;
+      samayChakraSvg.appendChild(txt);
+    });
+
+    // Live local time jewel dot
+    const clockDotSvg = document.createElementNS(ns, "circle");
+    clockDotSvg.setAttribute("id", "chakraClockHand");
+    clockDotSvg.setAttribute("r", "4.5");
+    clockDotSvg.setAttribute("fill", "#ffd98a");
+    clockDotSvg.setAttribute("stroke", "#241106");
+    clockDotSvg.setAttribute("stroke-width", "1.5");
+    samayChakraSvg.appendChild(clockDotSvg);
+  }
+
+  function populateTaalSelect() {
+    taalSelectEl.innerHTML = "";
+    Object.entries(TAALS).forEach(([id, t]) => {
+      const opt = new Option(`${t.name} (${t.matras} · ${t.tradition})`, id);
+      taalSelectEl.appendChild(opt);
+    });
+    taalSelectEl.value = state.taalId;
+  }
+
+  function renderRagaList() {
+    ragaListEl.innerHTML = "";
+    const all = Object.values(RAGA_CATALOG);
+    const livePraharId = getPraharForHour(state.currentHour).id;
+    let items = all;
+    if (state.ragaFilter === "samay") {
+      items = all.filter((r) => r.prahar === state.praharId);
+      if (!items.length) items = all;
+    } else if (state.ragaFilter === "Hindustani" || state.ragaFilter === "Carnatic") {
+      items = all.filter((r) => r.tradition === state.ragaFilter);
+    }
+
+    items.forEach((r) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "raga-row" + (r.id === state.ragaId ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", String(r.id === state.ragaId));
+      const isNowSamay = r.prahar === livePraharId;
+      btn.innerHTML = `
+        <span class="raga-row-main">
+          <span class="raga-row-name">
+            ${isNowSamay ? '<span class="samay-mini-dot" title="Current local Prahar"></span>' : ""}
+            <span>${r.name}</span>
+          </span>
+          <span class="raga-row-sub">${r.thaat} · ${r.swaras}</span>
+        </span>
+        <span class="trad-tag">${r.tradition}</span>
+      `;
+      btn.addEventListener("click", async () => {
+        await awakenAudioFromGesture();
+        selectRaga(r.id, false);
+      });
+      ragaListEl.appendChild(btn);
+    });
+  }
+
+  // ─── Full UI Sync ──────────────────────────────────────────────────────────
+  function layaDescriptor(bpm) {
+    if (bpm < 64) return "Ati-Vilambit";
+    if (bpm < 84) return "Vilambit";
+    if (bpm < 118) return "Madhya";
+    return "Drut";
+  }
+
+  function renderAllUI() {
+    const r = currentRaga();
+    const p = currentPrahar();
+    const v = currentVoice();
+    const t = currentTaal();
+    const rootObj = ROOTS[state.rootIdx];
+
+    // Header clock & Samay pill
+    const now = new Date();
+    clockReadout.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const liveP = getPraharForHour(state.currentHour);
+    praharReadout.textContent = `${liveP.name} (${liveP.hoursLabel})`;
+
+    samayBtn.classList.toggle("is-auto", state.samayAuto);
+    samayBtn.classList.toggle("is-adhoc", !state.samayAuto);
+    samayLabel.textContent = state.samayAuto ? "SAMAY AUTO" : "AD-HOC · RETURN TO SAMAY";
+
+    audioChip.classList.toggle("is-live", state.audioAwake && state.playing);
+    audioChipText.textContent = !state.audioAwake ? "Awaken Sound" : state.playing ? "Sound Live" : "Paused";
+    gestureVeil.classList.toggle("hidden", state.audioAwake);
+
+    // 4 Khunti Tuning Pegs
+    const pegSa = document.querySelector('.khunti-unit[data-peg="sa"]');
+    const pegLaya = document.querySelector('.khunti-unit[data-peg="laya"]');
+    const pegAlap = document.querySelector('.khunti-unit[data-peg="alap"]');
+    const pegVoice = document.querySelector('.khunti-unit[data-peg="voice"]');
+    document.getElementById("valSa").textContent = `${rootObj.label} · ${rootObj.sub}`;
+    document.getElementById("knobSa").style.transform = `rotate(${(state.rootIdx * 30 - 150)}deg)`;
+    pegSa.setAttribute("aria-valuenow", String(state.rootIdx));
+
+    document.getElementById("valLaya").textContent = `${state.bpm} BPM · ${layaDescriptor(state.bpm)}`;
+    const tIdx = TEMPOS.indexOf(state.bpm);
+    const layaDeg = ((state.bpm - 48) / (180 - 48)) * 270 - 135;
+    document.getElementById("knobLaya").style.transform = `rotate(${layaDeg}deg)`;
+    pegLaya.setAttribute("aria-valuenow", String(tIdx >= 0 ? state.bpm : 80));
+
+    document.getElementById("valAlap").textContent = ALAP_LABELS[state.alapLevel - 1];
+    document.getElementById("knobAlap").style.transform = `rotate(${((state.alapLevel - 3) * 42)}deg)`;
+    pegAlap.setAttribute("aria-valuenow", String(state.alapLevel));
+
+    document.getElementById("valVoice").textContent = v.name;
+    document.getElementById("knobVoice").style.transform = `rotate(${(state.voiceIdx * 65 - 95)}deg)`;
+    pegVoice.setAttribute("aria-valuenow", String(state.voiceIdx));
+
+    // 12 Brass Parda Frets
+    const noteSet = new Set(r.notes);
+    pardaRail.querySelectorAll(".parda-fret").forEach((el) => {
+      const st = Number(el.dataset.st);
+      const inR = noteSet.has(st);
+      el.classList.toggle("in-raga", inR);
+      el.classList.toggle("is-varjya", !inR);
+      el.classList.toggle("is-vadi", st === r.vadi);
+      el.classList.toggle("is-samvadi", st === r.samvadi);
+      const tagEl = el.querySelector("[data-fret-tag]");
+      if (tagEl) {
+        tagEl.textContent = st === r.vadi ? "Vadi" : st === r.samvadi ? "Samv" : inR ? (r.tradition === "Carnatic" ? SWARA_META[st].carnatic : SWARA_META[st].solfa) : "·";
+      }
+    });
+
+    // Samay Chakra Arcs & Live Clock Jewel
+    samayChakraSvg.querySelectorAll(".prahar-arc").forEach((arc) => {
+      const pid = arc.getAttribute("data-prahar");
+      const active = pid === r.prahar;
+      arc.setAttribute("fill", active ? "rgba(234, 185, 95, 0.38)" : pid === liveP.id ? "rgba(128, 86, 36, 0.55)" : "rgba(30, 15, 7, 0.72)");
+      arc.setAttribute("stroke", active ? "#ffd98a" : "rgba(234, 185, 95, 0.28)");
+      arc.setAttribute("opacity", active ? "1" : "0.78");
+    });
+
+    const chakraDot = document.getElementById("chakraClockHand");
+    if (chakraDot) {
+      const fracHour = (now.getHours() + now.getMinutes() / 60);
+      // Map hours 03:00 -> angle 0 deg (since PRAHARS[0] starts at 03:00)
+      const relH = ((fracHour - 3 + 24) % 24) / 24;
+      const [hx, hy] = polarPoint(170, 170, 162, relH * 360);
+      chakraDot.setAttribute("cx", hx.toFixed(1));
+      chakraDot.setAttribute("cy", hy.toFixed(1));
+    }
+
+    // Tumba & Plaque
+    rosetteBtn.classList.toggle("is-playing", state.playing);
+    rosetteRaga.textContent = r.name;
+    rosetteAction.textContent = state.playing ? "PLAYING" : "PAUSED";
+    const drLabel = SWARA_META[r.droneString] ? SWARA_META[r.droneString].short : "P";
+    jawariReadout.textContent = `Sa · ${drLabel}`;
+    droneStringBadge.textContent = `Sa–${drLabel}`;
+    voiceBusBadge.textContent = v.name.split(" ")[0];
+    taalBusBadge.textContent = t.name;
+
+    plaqueRagaName.innerHTML = `${r.name} <span class="plaque-script">${r.script || ""}</span>`;
+    const ragaP = PRAHARS.find((x) => x.id === r.prahar) || p;
+    plaqueMeta.textContent = `${r.tradition} · ${r.thaat} · ${ragaP.name} (${ragaP.hoursLabel})`;
+    plaqueRasa.textContent = r.rasa;
+    plaqueSwaras.textContent = r.swaras;
+
+    // Langot Draw-Stops
+    const setCap = (id, active) => {
+      const b = document.getElementById(id);
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    };
+    setCap("toggleDrone", state.droneOn);
+    setCap("toggleRaga", state.ragaOn);
+    setCap("toggleTabla", state.tablaOn);
+
+    // Companion Tabla & Tradition Tabs
+    document.querySelectorAll("#traditionTabs .tab-btn").forEach((tb) => {
+      tb.classList.toggle("active", tb.dataset.filter === state.ragaFilter);
+    });
+    renderRagaList();
+
+    const exprMeta = TABLA_EXPRESSION_HINTS[state.tablaExpression - 1];
+    bayanExprLabel.textContent = state.tablaDynamic ? exprMeta.short : "Static";
+    bayanCaption.textContent = state.tablaDynamic ? `Expr ${state.tablaExpression}/7 · ${exprMeta.desc}` : "Steady theka";
+    dayanCaption.textContent = `${t.name} · ${t.matras}m`;
+    taalSelectEl.value = state.taalId;
+    if (state.tablaDynamic && state.dynamicCycle) {
+      bolRibbonEl.textContent = `${t.matras} matras (${t.vibhag}) · ${bolSequenceLabel(state.dynamicCycle)}`;
+    } else {
+      bolRibbonEl.textContent = `${t.matras} matras (${t.vibhag}) · ${t.display}`;
+    }
+
+    // Manka Grammar Drawer
+    gramArohana.textContent = r.arohana.map((s) => swaraLabel(s)).join("  ");
+    gramAvarohana.textContent = r.avarohana.map((s) => swaraLabel(s)).join("  ");
+    gramPakad.textContent = r.pakad.map((seq) => seq.map((s) => swaraLabel(s)).join(" ")).join("  ·  ");
+    gramVadi.textContent = `Vadi: ${swaraLabel(r.vadi)} · Samvadi: ${swaraLabel(r.samvadi)} · Tanpura 1st String: ${drLabel}`;
+    gramShruti.textContent = r.notes
+      .map((st) => {
+        const c = swaraCents(st, r);
+        return `${swaraLabel(st)} (${c >= 0 ? "+" : ""}${c.toFixed(1)}¢)`;
+      })
+      .join(" · ");
+
+    tapestry.setRaga(r, ragaP);
+    tapestry.setPlaybackState({ playing: state.playing, bpm: state.bpm });
+    syncTapestryFocal();
+  }
+
+  // ─── Selection & State Controllers ─────────────────────────────────────────
+  function selectRaga(ragaId, keepAutoFlag = false) {
+    const r = RAGA_CATALOG[ragaId];
+    if (!r) return;
+    if (!keepAutoFlag) state.samayAuto = false;
+    state.ragaId = r.id;
+    state.praharId = r.prahar;
+    state.taalId = r.defaultTaal || state.taalId;
+    state.bpm = r.defaultBpm || state.bpm;
+    state.phraseQueue = [];
+    state.dynamicCycle = state.tablaDynamic ? generateDynamicCycle(state.taalId) : null;
+
+    applyVoiceAndRagaTimbre();
+    if (state.playing) {
+      syncDrone();
+      scheduleRagaPhraseLoop();
+      rebuildTablaSeq();
+    }
+    renderAllUI();
+  }
+
+  function selectPraharManually(praharId) {
+    const p = PRAHARS.find((x) => x.id === praharId);
+    if (!p) return;
+    state.samayAuto = false;
+    state.praharId = p.id;
+    if (state.ragaFilter === "samay") state.ragaFilter = "samay";
+    selectRaga(p.defaultRaga, true);
+  }
+
+  function returnToSamayAuto() {
+    state.currentHour = new Date().getHours();
+    const p = getPraharForHour(state.currentHour);
+    const r = getDefaultRagaForHour(state.currentHour);
+    state.samayAuto = true;
+    state.ragaFilter = "samay";
+    state.praharId = p.id;
+    selectRaga(r.id, true);
+    ragaListEl.scrollTop = 0;
+  }
+
+  function markAdHoc() {
+    if (state.samayAuto) {
+      state.samayAuto = false;
+      samayBtn.classList.remove("is-auto");
+      samayBtn.classList.add("is-adhoc");
+      samayLabel.textContent = "AD-HOC · RETURN TO SAMAY";
+    }
+  }
+
+  function stepPeg(pegName, dir) {
+    markAdHoc();
+    if (pegName === "sa") {
+      state.rootIdx = (state.rootIdx + dir + ROOTS.length) % ROOTS.length;
+      tuneTablaToSa();
+      if (state.playing) syncDrone();
+    } else if (pegName === "laya") {
+      const nearest = TEMPOS.reduce((bestIdx, val, idx) =>
+        Math.abs(val - state.bpm) < Math.abs(TEMPOS[bestIdx] - state.bpm) ? idx : bestIdx, 0);
+      const nextIdx = Math.max(0, Math.min(TEMPOS.length - 1, nearest + dir));
+      state.bpm = TEMPOS[nextIdx];
+      if (state.playing) {
+        scheduleRagaPhraseLoop();
+        if (state.tablaOn) rebuildTablaSeq();
+      }
+    } else if (pegName === "alap") {
+      state.alapLevel = Math.max(1, Math.min(5, state.alapLevel + dir));
+      if (state.playing) scheduleRagaPhraseLoop();
+    } else if (pegName === "voice") {
+      state.voiceIdx = (state.voiceIdx + dir + VOICES.length) % VOICES.length;
+      applyVoiceAndRagaTimbre();
+    }
+    renderAllUI();
+  }
+
+  function wireKhuntiPegs() {
+    document.querySelectorAll(".khunti-unit").forEach((unit) => {
+      const pegName = unit.dataset.peg;
+      unit.querySelectorAll(".peg-step").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await awakenAudioFromGesture();
+          stepPeg(pegName, Number(btn.dataset.dir));
+        });
+      });
+
+      const knob = unit.querySelector(".khunti-knob");
+      let dragStartY = null;
+      let dragged = false;
+
+      knob.addEventListener("pointerdown", async (e) => {
+        await awakenAudioFromGesture();
+        dragStartY = e.clientY;
+        dragged = false;
+        knob.setPointerCapture(e.pointerId);
+      });
+
+      knob.addEventListener("pointermove", (e) => {
+        if (dragStartY === null) return;
+        const dy = dragStartY - e.clientY;
+        if (Math.abs(dy) >= 18) {
+          stepPeg(pegName, dy > 0 ? 1 : -1);
+          dragStartY = e.clientY;
+          dragged = true;
+        }
+      });
+
+      knob.addEventListener("pointerup", () => {
+        if (!dragged) stepPeg(pegName, 1);
+        dragStartY = null;
+      });
+
+      unit.addEventListener("wheel", async (e) => {
+        e.preventDefault();
+        await awakenAudioFromGesture();
+        stepPeg(pegName, e.deltaY < 0 ? 1 : -1);
+      }, { passive: false });
+
+      unit.addEventListener("keydown", async (e) => {
+        if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+          e.preventDefault();
+          await awakenAudioFromGesture();
+          stepPeg(pegName, 1);
+        } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          await awakenAudioFromGesture();
+          stepPeg(pegName, -1);
+        }
+      });
+    });
+  }
+
+  // ─── Playback & Seamless Autoplay Awakening ────────────────────────────────
+  let awakenPromise = null;
+  let justAwokeAt = 0;
+
+  async function awakenAudioFromGesture() {
+    if (state.audioAwake) return true;
+    if (awakenPromise) return awakenPromise;
+    awakenPromise = (async () => {
+      const ok = await ensureAudio();
+      if (ok) {
+        justAwokeAt = performance.now();
+        state.playing = true;
+        syncDrone();
+        scheduleRagaPhraseLoop();
+        rebuildTablaSeq();
+        renderAllUI();
+      }
+      awakenPromise = null;
+      return ok;
+    })();
+    return awakenPromise;
+  }
+
+  function wasJustAwakenedByThisGesture() {
+    return performance.now() - justAwokeAt < 650;
+  }
+
+  function setPlaying(shouldPlay) {
+    state.playing = shouldPlay;
+    if (state.audioReady && masterGain) {
+      clearTimeout(soundFadeTimeout);
+      masterGain.gain.rampTo(shouldPlay ? 1 : 0, 0.35);
+    }
+    if (shouldPlay) {
+      syncDrone();
+      scheduleRagaPhraseLoop();
+      rebuildTablaSeq();
+    } else {
+      stopTanpura();
+      stopRagaLoop();
+      stopTablaSeq(true);
+    }
+    renderAllUI();
+  }
+
+  function wireControls() {
+    wireKhuntiPegs();
+
+    // Rosette Master Play/Pause + Gesture Veil
+    rosetteBtn.addEventListener("click", async () => {
+      if (!state.audioAwake) {
+        await awakenAudioFromGesture();
+        return;
+      }
+      if (wasJustAwakenedByThisGesture()) return;
+      setPlaying(!state.playing);
+    });
+
+    gestureVeil.addEventListener("click", awakenAudioFromGesture);
+
+    audioChip.addEventListener("click", async () => {
+      if (!state.audioAwake) {
+        await awakenAudioFromGesture();
+        return;
+      }
+      if (wasJustAwakenedByThisGesture()) return;
+      setPlaying(!state.playing);
+    });
+
+    // Global first-gesture auto-awakening anywhere on the document
+    const oneTimeAwaken = async () => {
+      if (!state.audioAwake) {
+        await awakenAudioFromGesture();
+      }
+      if (state.audioAwake) {
+        document.removeEventListener("pointerdown", oneTimeAwaken);
+        document.removeEventListener("keydown", oneTimeAwaken);
+      }
+    };
+    document.addEventListener("pointerdown", oneTimeAwaken);
+    document.addEventListener("keydown", oneTimeAwaken);
+
+    // Samay Auto return pill
+    samayBtn.addEventListener("click", async () => {
+      await awakenAudioFromGesture();
+      if (!state.samayAuto) {
+        returnToSamayAuto();
+      }
+    });
+
+    // Langot Draw-Stop Toggles & Faders
+    document.getElementById("toggleDrone").addEventListener("click", async () => {
+      await awakenAudioFromGesture();
+      if (wasJustAwakenedByThisGesture()) return;
+      state.droneOn = !state.droneOn;
+      setVolumes();
+      if (state.playing) syncDrone();
+      renderAllUI();
+    });
+
+    document.getElementById("toggleRaga").addEventListener("click", async () => {
+      await awakenAudioFromGesture();
+      if (wasJustAwakenedByThisGesture()) return;
+      state.ragaOn = !state.ragaOn;
+      setVolumes();
+      if (state.playing) {
+        if (state.ragaOn) scheduleRagaPhraseLoop();
+        else stopRagaLoop();
+      }
+      renderAllUI();
+    });
+
+    document.getElementById("toggleTabla").addEventListener("click", async () => {
+      await awakenAudioFromGesture();
+      if (wasJustAwakenedByThisGesture()) return;
+      state.tablaOn = !state.tablaOn;
+      setVolumes();
+      if (state.playing) rebuildTablaSeq();
+      renderAllUI();
+    });
+
+    document.getElementById("droneVol").addEventListener("input", (e) => {
+      state.droneVol = +e.target.value;
+      setVolumes();
+    });
+    document.getElementById("loopVol").addEventListener("input", (e) => {
+      state.loopVol = +e.target.value;
+      setVolumes();
+    });
+    document.getElementById("tablaVol").addEventListener("input", (e) => {
+      state.tablaVol = +e.target.value;
+      setVolumes();
+    });
+
+    // Canonical Raga Granth Tradition Tabs
+    document.querySelectorAll("#traditionTabs .tab-btn").forEach((tb) => {
+      tb.addEventListener("click", () => {
+        state.ragaFilter = tb.dataset.filter;
+        renderAllUI();
+        ragaListEl.scrollTop = 0;
+      });
+    });
+
+    // Companion Tabla Pair & Ornaments Drawer
+    dayanBtn.addEventListener("click", async () => {
+      await awakenAudioFromGesture();
+      if (wasJustAwakenedByThisGesture()) return;
+      markAdHoc();
+      const ids = Object.keys(TAALS);
+      const next = ids[(ids.indexOf(state.taalId) + 1) % ids.length];
+      state.taalId = next;
+      state.dynamicCycle = state.tablaDynamic ? generateDynamicCycle(next) : null;
+      if (state.playing) rebuildTablaSeq();
+      renderAllUI();
+    });
+
+    bayanBtn.addEventListener("click", async () => {
+      await awakenAudioFromGesture();
+      if (wasJustAwakenedByThisGesture()) return;
+      if (!state.tablaDynamic) state.tablaDynamic = true;
+      else state.tablaExpression = (state.tablaExpression % 7) + 1;
+      document.getElementById("tablaDynamic").checked = state.tablaDynamic;
+      document.getElementById("tablaExpression").value = String(state.tablaExpression);
+      state.dynamicCycle = generateDynamicCycle(state.taalId);
+      if (state.playing) rebuildTablaSeq();
+      renderAllUI();
+    });
+
+    ornamentsBtn.addEventListener("click", () => {
+      const open = ornamentDrawer.classList.toggle("hidden");
+      ornamentsBtn.setAttribute("aria-expanded", String(!open));
+    });
+
+    taalSelectEl.addEventListener("change", async (e) => {
+      await awakenAudioFromGesture();
+      markAdHoc();
+      state.taalId = e.target.value;
+      state.dynamicCycle = state.tablaDynamic ? generateDynamicCycle(state.taalId) : null;
+      if (state.playing) rebuildTablaSeq();
+      renderAllUI();
+    });
+
+    document.getElementById("tablaExpression").addEventListener("input", (e) => {
+      state.tablaExpression = +e.target.value;
+      state.tablaDynamic = true;
+      document.getElementById("tablaDynamic").checked = true;
+      state.dynamicCycle = generateDynamicCycle(state.taalId);
+      if (state.playing) rebuildTablaSeq();
+      renderAllUI();
+    });
+
+    document.getElementById("tablaDynamic").addEventListener("change", (e) => {
+      state.tablaDynamic = e.target.checked;
+      state.dynamicCycle = state.tablaDynamic ? generateDynamicCycle(state.taalId) : null;
+      if (state.playing) rebuildTablaSeq();
+      renderAllUI();
+    });
+
+    document.getElementById("unlinkTablaTempo").addEventListener("change", (e) => {
+      state.unlinkTablaTempo = e.target.checked;
+      document.getElementById("tablaTempo").classList.toggle("hidden", !state.unlinkTablaTempo);
+      if (state.playing) rebuildTablaSeq();
+    });
+
+    document.getElementById("tablaTempo").addEventListener("change", (e) => {
+      state.tablaBpm = +e.target.value;
+      state.dynamicCycle = state.tablaDynamic ? generateDynamicCycle(state.taalId) : null;
+      if (state.playing) rebuildTablaSeq();
+      renderAllUI();
+    });
+
+    ORNAMENT_IDS.forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        state.dynamicCycle = state.tablaDynamic ? generateDynamicCycle(state.taalId) : null;
+        if (state.playing) rebuildTablaSeq();
+        renderAllUI();
+      });
+    });
+  }
+
+  // ─── Initialize Time-of-Day Samay Auto Session & Background Clock Monitor ──
+  async function init() {
+    buildPardaFrets();
+    buildSamayChakra();
+    populateTaalSelect();
+    wireControls();
+
+    // Select current local time-of-day canonical raga by default
+    returnToSamayAuto();
+
+    // Start visual synthesis motion immediately; try audio seamlessly
+    syncDrone();
+    scheduleRagaPhraseLoop();
+
+    if (typeof Tone !== "undefined") {
+      try {
+        await Tone.start();
+        if (Tone.context.state === "running") {
+          await ensureAudio();
+          rebuildTablaSeq();
+          renderAllUI();
+        }
+      } catch {
+        // Browser awaits user tap; gestureVeil invites user gracefully
+      }
+    }
+
+    // Monitor local clock every 60s for automatic Prahar rollover in SAMAY AUTO mode
+    setInterval(() => {
+      const now = new Date();
+      const h = now.getHours();
+      clockReadout.textContent = `${String(h).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if (state.samayAuto) {
+        const newPrahar = getPraharForHour(h);
+        if (newPrahar.id !== state.praharId) {
+          returnToSamayAuto();
+        } else {
+          renderAllUI();
+        }
+      }
+    }, 30_000);
+  }
+
+  init();
+})();

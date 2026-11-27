@@ -1,0 +1,1319 @@
+/* Raga Drone — Sculpted Hindustani Concert Sitar–Tanpura & Living Ragamala Palette */
+:root {
+  --wood-dark: #150b05;
+  --wood-mid: #28150b;
+  --wood-warm: #3c2010;
+  --wood-edge: rgba(232, 188, 108, 0.28);
+  --ivory: #efe3c8;
+  --ivory-dim: #bfb296;
+  --gold: #eab95f;
+  --gold-bright: #ffd98a;
+  --vermilion: #e05a47;
+  --vermilion-glow: rgba(224, 90, 71, 0.55);
+  --brass: linear-gradient(145deg, #f3ce7a 0%, #b98734 55%, #845919 100%);
+  --font-display: "Cormorant Garamond", "Cinzel", Georgia, serif;
+  --font-serif-indic: "Noto Serif Devanagari", "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  background: #090b16;
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+canvas#tapestry {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.console-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 14px 20px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ─── Top Luminous Atelier Header ───────────────────────────────────────── */
+.atelier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(16, 10, 7, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--wood-edge);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-seal {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 32% 30%, #ffd98a, #9e6b20 75%, #4d3009 100%);
+  color: #1c0f05;
+  font-family: var(--font-serif-indic);
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 0 16px rgba(234, 185, 95, 0.32), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  color: var(--gold-bright);
+  line-height: 1.05;
+}
+
+.brand-sanskrit {
+  font-family: var(--font-serif-indic);
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--ivory-dim);
+  margin-left: 6px;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ivory-dim);
+  margin-top: 2px;
+}
+
+.atelier-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.clock-pill, .samay-pill, .audio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: 1px solid rgba(234, 185, 95, 0.3);
+  background: rgba(24, 14, 9, 0.75);
+  color: var(--ivory);
+  white-space: nowrap;
+}
+
+.clock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+
+.sep { opacity: 0.45; }
+
+.samay-pill {
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.25s ease, border-color 0.25s ease;
+}
+.samay-pill:hover { transform: translateY(-1px); border-color: var(--gold-bright); }
+.samay-pill.is-auto {
+  border-color: rgba(234, 185, 95, 0.55);
+  background: rgba(65, 42, 16, 0.65);
+  color: var(--gold-bright);
+}
+.samay-pill.is-adhoc {
+  border-color: rgba(224, 90, 71, 0.65);
+  background: rgba(78, 26, 20, 0.72);
+  color: #ffc5ba;
+}
+
+.samay-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulseSoft 2.4s ease-in-out infinite;
+}
+
+.audio-pill {
+  cursor: pointer;
+  border-color: rgba(234, 185, 95, 0.45);
+  transition: all 0.2s ease;
+}
+.audio-pill.is-live {
+  background: linear-gradient(135deg, rgba(164, 114, 34, 0.55), rgba(84, 52, 15, 0.75));
+  color: var(--gold-bright);
+}
+.audio-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8c7b60;
+}
+.audio-pill.is-live .audio-led {
+  background: #6ee7b7;
+  box-shadow: 0 0 8px rgba(110, 231, 183, 0.75);
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+/* ─── Main Concert Two-Column Stage ─────────────────────────────────────── */
+.concert-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(320px, 0.92fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Carved Rosewood / Teak Concert Sitar–Tanpura Chassis */
+.sitar-instrument {
+  background:
+    radial-gradient(ellipse 110% 80% at 30% 60%, rgba(110, 58, 25, 0.28), transparent 70%),
+    linear-gradient(165deg, rgba(44, 23, 12, 0.88) 0%, rgba(22, 11, 6, 0.92) 60%, rgba(16, 8, 4, 0.95) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(234, 185, 95, 0.34);
+  border-radius: 22px;
+  padding: 14px 16px 16px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 224, 160, 0.14),
+    inset 0 0 0 2px rgba(234, 185, 95, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ─── Upper Pegbox: 4 Khunti Tuning Pegs ────────────────────────────────── */
+.pegbox-crown {
+  background: linear-gradient(180deg, rgba(56, 30, 15, 0.85), rgba(30, 15, 8, 0.9));
+  border: 1px solid rgba(234, 185, 95, 0.25);
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+}
+
+.pegbox-title-inlay {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.11em;
+  color: var(--ivory-dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.pegbox-hint { opacity: 0.72; font-size: 0.64rem; letter-spacing: 0.04em; text-transform: none; }
+
+.khunti-rack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.khunti-unit {
+  background: rgba(14, 7, 4, 0.56);
+  border: 1px solid rgba(234, 185, 95, 0.2);
+  border-radius: 11px;
+  padding: 8px 6px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: ns-resize;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.khunti-unit:focus-visible, .khunti-unit:hover {
+  border-color: rgba(255, 217, 138, 0.55);
+  box-shadow: 0 0 14px rgba(234, 185, 95, 0.16);
+}
+
+.khunti-handle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.peg-step {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(234, 185, 95, 0.28);
+  background: rgba(46, 24, 12, 0.8);
+  color: var(--ivory);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.peg-step:hover {
+  background: var(--gold);
+  color: #1b0f05;
+}
+
+.khunti-knob {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, #8f5732, #4d2812 58%, #221006 100%);
+  border: 2px solid #d4a652;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.6),
+    inset 0 1px 2px rgba(255, 230, 175, 0.3);
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.khunti-knob::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--gold-bright);
+  box-shadow: 0 0 5px var(--gold-bright);
+}
+
+.ivory-plate {
+  text-align: center;
+  background: linear-gradient(180deg, rgba(239, 227, 200, 0.12), rgba(239, 227, 200, 0.04));
+  border: 1px solid rgba(239, 227, 200, 0.18);
+  border-radius: 6px;
+  padding: 3px 6px;
+  width: 100%;
+}
+
+.plate-kicker {
+  display: block;
+  font-size: 0.56rem;
+  letter-spacing: 0.09em;
+  color: var(--ivory-dim);
+}
+
+.plate-val {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Fretted Dand Neck: 12 Brass Parda Frets & 4 Strings ───────────────── */
+.dand-neck {
+  position: relative;
+  background: linear-gradient(180deg, #1b0d06 0%, #2d180c 48%, #180b05 100%);
+  border: 1px solid rgba(234, 185, 95, 0.3);
+  border-radius: 12px;
+  padding: 10px 10px;
+  overflow: hidden;
+  box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+
+.dand-strings {
+  position: absolute;
+  inset: 0 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.string-line {
+  height: 1.5px;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(255, 226, 158, 0.18), rgba(255, 232, 178, 0.58), rgba(255, 226, 158, 0.18));
+  transition: transform 0.08s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.string-line.vibrate {
+  background: linear-gradient(90deg, rgba(255, 230, 170, 0.5), #fff4d2, rgba(255, 230, 170, 0.5));
+  box-shadow: 0 0 8px rgba(255, 220, 130, 0.85);
+  animation: stringBuzz 0.38s ease-out;
+}
+
+@keyframes stringBuzz {
+  0% { transform: translateY(-1.6px); }
+  25% { transform: translateY(1.6px); }
+  50% { transform: translateY(-1px); }
+  75% { transform: translateY(0.8px); }
+  100% { transform: translateY(0); }
+}
+
+.parda-rail {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.parda-fret {
+  position: relative;
+  min-height: 62px;
+  border-radius: 7px;
+  border: 1px solid rgba(234, 185, 95, 0.14);
+  background: rgba(20, 10, 5, 0.62);
+  color: var(--ivory-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 2px 5px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+/* Curved brass wire rib on left edge of each Parda */
+.parda-fret::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 2px;
+  width: 2.5px;
+  border-radius: 3px;
+  background: rgba(168, 128, 62, 0.28);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.parda-fret.in-raga {
+  border-color: rgba(234, 185, 95, 0.42);
+  background: rgba(48, 26, 12, 0.72);
+  color: var(--ivory);
+}
+
+.parda-fret.in-raga::before {
+  background: var(--brass);
+  box-shadow: 0 0 6px rgba(234, 185, 95, 0.45);
+}
+
+.parda-fret.is-varjya {
+  opacity: 0.36;
+}
+
+.parda-fret:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold-bright);
+  opacity: 1;
+}
+
+.parda-fret.is-sounding {
+  border-color: var(--gold-bright);
+  background: radial-gradient(circle at 50% 45%, rgba(240, 186, 86, 0.48), rgba(62, 30, 12, 0.9));
+  color: #fff8e6;
+  box-shadow: 0 0 18px rgba(255, 212, 120, 0.55);
+  transform: translateY(-2px);
+}
+
+.fret-gem {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.parda-fret.is-vadi .fret-gem {
+  background: var(--vermilion);
+  box-shadow: 0 0 8px var(--vermilion-glow);
+}
+
+.parda-fret.is-samvadi .fret-gem {
+  background: #eae2d0;
+  box-shadow: 0 0 6px rgba(255, 250, 235, 0.65);
+}
+
+.fret-swara {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.fret-tag {
+  font-size: 0.53rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.76;
+}
+
+/* ─── Tumba Soundboard + 8-Prahar Samay Chakra Collar ───────────────────── */
+.tumba-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 4px 2px;
+}
+
+.samay-chakra-wrap {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.samay-chakra-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.prahar-arc {
+  cursor: pointer;
+  transition: opacity 0.2s ease, fill 0.25s ease;
+}
+.prahar-arc:hover {
+  opacity: 1 !important;
+}
+
+.tumba-bowl {
+  position: relative;
+  width: 188px;
+  height: 188px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #693617 0%, #3d1d0b 52%, #1d0c04 100%);
+  border: 2.5px solid #d4a652;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.7),
+    inset 0 0 28px rgba(0, 0, 0, 0.72),
+    inset 0 2px 3px rgba(255, 224, 158, 0.25);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.tumba-strings-bridge {
+  position: absolute;
+  inset: 0 38px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.t-str {
+  width: 1.4px;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 224, 155, 0.16), rgba(255, 232, 180, 0.65), rgba(255, 224, 155, 0.16));
+  transition: transform 0.08s ease, box-shadow 0.2s ease;
+}
+
+.t-str.plucked {
+  box-shadow: 0 0 8px #ffd98a;
+  background: #fff2cc;
+  animation: tStrVibr 0.5s ease-out;
+}
+
+@keyframes tStrVibr {
+  0% { transform: translateX(-1.5px); }
+  25% { transform: translateX(1.5px); }
+  50% { transform: translateX(-1px); }
+  75% { transform: translateX(0.8px); }
+  100% { transform: translateX(0); }
+}
+
+.jawari-bridge {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 78px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3e8d0, #cbb78e);
+  color: #241307;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-align: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+}
+
+.tabli-rosette {
+  position: relative;
+  z-index: 4;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: radial-gradient(circle at 38% 35%, #2b1509 0%, #140904 75%);
+  color: var(--gold-bright);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.7),
+    inset 0 0 18px rgba(234, 185, 95, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.tabli-rosette:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 28px rgba(234, 185, 95, 0.42);
+}
+
+.rosette-ring {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px dashed rgba(234, 185, 95, 0.42);
+  pointer-events: none;
+}
+
+.tabli-rosette.is-playing .rosette-ring {
+  animation: spinSlow 24s linear infinite;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.rosette-lotus {
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--gold-bright);
+}
+
+.rosette-raga {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  line-height: 1.08;
+  max-width: 92px;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.rosette-action {
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: var(--ivory-dim);
+}
+
+.gesture-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(24, 12, 5, 0.72), rgba(14, 7, 3, 0.9));
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 18px;
+  cursor: pointer;
+  transition: opacity 0.45s ease;
+}
+
+.gesture-veil.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gesture-veil span {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--gold-bright);
+  text-shadow: 0 0 14px rgba(234, 185, 95, 0.65);
+  line-height: 1.25;
+}
+
+/* Now-Playing Ivory Plaque beside Tumba */
+.now-playing-plaque {
+  background: rgba(14, 7, 4, 0.52);
+  border: 1px solid rgba(234, 185, 95, 0.22);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plaque-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plaque-kicker {
+  font-size: 0.63rem;
+  letter-spacing: 0.11em;
+  color: var(--ivory-dim);
+}
+
+.plaque-live-swara {
+  min-width: 34px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(234, 185, 95, 0.18);
+  border: 1px solid rgba(234, 185, 95, 0.5);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.plaque-raga {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--ivory);
+  line-height: 1.08;
+}
+
+.plaque-script {
+  font-family: var(--font-serif-indic);
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: var(--gold);
+  margin-left: 6px;
+}
+
+.plaque-meta {
+  font-size: 0.78rem;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.plaque-rasa {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ivory-dim);
+  line-height: 1.3;
+}
+
+.plaque-swara-line {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(234, 185, 95, 0.15);
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  letter-spacing: 0.08em;
+  color: var(--ivory);
+}
+
+/* ─── Lower Carved Langot Plinth — 3 Brass Draw-Stops ────────────────────── */
+.langot-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(12, 6, 3, 0.62);
+  border: 1px solid rgba(234, 185, 95, 0.24);
+  border-radius: 14px;
+}
+
+.draw-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stop-cap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(234, 185, 95, 0.22);
+  background: rgba(36, 18, 9, 0.75);
+  color: var(--ivory-dim);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+
+.stop-cap.active {
+  border-color: rgba(234, 185, 95, 0.65);
+  background: linear-gradient(135deg, rgba(84, 48, 18, 0.85), rgba(40, 21, 9, 0.9));
+  color: var(--ivory);
+}
+
+.stop-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5c4d3c;
+  flex-shrink: 0;
+}
+
+.stop-cap.active .stop-led {
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px var(--gold-bright);
+}
+
+.stop-title {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  flex: 1;
+}
+
+.stop-sub {
+  font-size: 0.68rem;
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.brass-fader {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(234, 185, 95, 0.2);
+  outline: none;
+  cursor: pointer;
+}
+
+.brass-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--brass);
+  border: 1.5px solid #2b1608;
+  box-shadow: 0 0 6px rgba(234, 185, 95, 0.6);
+  cursor: pointer;
+}
+
+.brass-fader::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #e5b760;
+  border: 1.5px solid #2b1608;
+  cursor: pointer;
+}
+
+/* ─── Right Companion Column ────────────────────────────────────────────── */
+.companion-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+}
+
+.sitar-instrument {
+  min-width: 0;
+  width: 100%;
+}
+
+.wood-card {
+  background: linear-gradient(165deg, rgba(42, 22, 11, 0.88), rgba(18, 9, 4, 0.94));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(234, 185, 95, 0.3);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-head h2 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 0.03em;
+}
+
+.strict-badge, .mini-pill {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(234, 185, 95, 0.12);
+  border: 1px solid rgba(234, 185, 95, 0.3);
+  color: var(--gold);
+}
+
+.mini-pill {
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mini-pill:hover {
+  background: rgba(234, 185, 95, 0.26);
+  color: var(--ivory);
+}
+
+.tradition-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tab-btn {
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(234, 185, 95, 0.22);
+  background: rgba(16, 8, 4, 0.55);
+  color: var(--ivory-dim);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(168, 114, 34, 0.65), rgba(84, 48, 16, 0.8));
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.raga-list {
+  max-height: 204px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 4px;
+}
+
+.raga-list::-webkit-scrollbar { width: 5px; }
+.raga-list::-webkit-scrollbar-thumb { background: rgba(234, 185, 95, 0.32); border-radius: 4px; }
+
+.raga-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(234, 185, 95, 0.12);
+  background: rgba(14, 7, 4, 0.45);
+  color: var(--ivory);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.raga-row:hover {
+  border-color: rgba(234, 185, 95, 0.48);
+  background: rgba(54, 28, 13, 0.65);
+}
+
+.raga-row.active {
+  border-color: var(--gold-bright);
+  background: linear-gradient(90deg, rgba(145, 92, 24, 0.48), rgba(44, 22, 10, 0.78));
+  box-shadow: inset 2px 0 0 var(--gold-bright);
+}
+
+.raga-row-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.raga-row-name {
+  font-weight: 600;
+  font-size: 0.83rem;
+  color: var(--ivory);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.raga-row-sub {
+  font-size: 0.67rem;
+  color: var(--ivory-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.samay-mini-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  box-shadow: 0 0 6px var(--gold-bright);
+  flex-shrink: 0;
+}
+
+.trad-tag {
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(234, 185, 95, 0.1);
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* ─── Sculpted Companion Tabla Pair ─────────────────────────────────────── */
+.tabla-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.tabla-drum {
+  background: none;
+  border: none;
+  color: var(--ivory);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.drum-gajra {
+  position: relative;
+  display: none;
+}
+
+.drum-pudi {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #f3e4c3 0%, #dcc395 62%, #ab8a58 100%);
+  border: 5px solid #593317;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.62),
+    inset 0 0 12px rgba(90, 50, 15, 0.45);
+  display: grid;
+  place-items: center;
+  transition: transform 0.08s ease, box-shadow 0.14s ease;
+}
+
+.bayan-drum .drum-pudi {
+  border-color: #7c472b;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.62),
+    0 0 0 2px rgba(192, 120, 74, 0.45),
+    inset 0 0 14px rgba(60, 28, 12, 0.45);
+}
+
+.tabla-drum:hover .drum-pudi {
+  transform: scale(1.03);
+}
+
+.tabla-drum.pulse-sam .drum-pudi {
+  box-shadow: 0 0 26px rgba(255, 212, 110, 0.78), inset 0 0 14px rgba(120, 68, 14, 0.55);
+  transform: scale(1.045);
+}
+
+.tabla-drum.pulse-khali .drum-pudi {
+  box-shadow: 0 0 18px rgba(176, 212, 255, 0.55), inset 0 0 12px rgba(60, 70, 90, 0.35);
+}
+
+.tabla-drum.pulse-beat .drum-pudi {
+  box-shadow: 0 0 16px rgba(234, 185, 95, 0.45);
+  transform: scale(1.02);
+}
+
+.drum-syahi {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #2b2726 0%, #100e0e 75%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.14);
+}
+
+.dayan-syahi {
+  width: 68px;
+  height: 68px;
+}
+
+.bayan-syahi {
+  width: 68px;
+  height: 68px;
+  transform: translate(11px, 7px);
+}
+
+.bayan-drum .drum-center-txt {
+  transform: translate(11px, 7px);
+}
+
+.drum-center-txt {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 62px;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.drum-center-txt small {
+  font-size: 0.54rem;
+  letter-spacing: 0.08em;
+  color: #e6d6b8;
+  opacity: 0.92;
+}
+
+.drum-center-txt strong {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  line-height: 1.05;
+  color: var(--gold-bright);
+  max-width: 62px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drum-caption {
+  font-size: 0.69rem;
+  color: var(--ivory-dim);
+}
+
+.taal-select-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.taal-select-row label {
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ivory-dim);
+}
+
+.taal-select-row select, .inline-select {
+  width: 100%;
+  background: rgba(16, 8, 4, 0.78);
+  border: 1px solid rgba(234, 185, 95, 0.28);
+  color: var(--ivory);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 0.78rem;
+}
+
+.bol-ribbon {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--ivory-dim);
+  word-break: break-word;
+}
+
+.ornament-drawer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(234, 185, 95, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hidden { display: none !important; }
+
+.expr-row label {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--ivory-dim);
+  margin-bottom: 4px;
+}
+
+.expr-row input[type="range"] { width: 100%; accent-color: var(--gold); }
+
+.inline-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.74rem;
+  color: var(--ivory);
+}
+
+.inline-check input,
+.orn-chip input {
+  accent-color: var(--gold);
+}
+
+.inline-select { width: auto; padding: 2px 6px; font-size: 0.72rem; }
+
+.ornament-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.orn-chip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.66rem;
+  padding: 4px 5px;
+  border-radius: 6px;
+  background: rgba(14, 7, 4, 0.55);
+  border: 1px solid rgba(234, 185, 95, 0.16);
+  cursor: pointer;
+}
+
+/* ─── Bottom Manka Grammar Drawer ───────────────────────────────────────── */
+.manka-drawer {
+  background: rgba(16, 10, 7, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(234, 185, 95, 0.25);
+  border-radius: 14px;
+  padding: 10px 16px;
+}
+
+.manka-drawer summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.manka-drawer summary::-webkit-details-marker { display: none; }
+
+.summary-right {
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--ivory-dim);
+}
+
+.manka-grid {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(234, 185, 95, 0.16);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.manka-item {
+  background: rgba(12, 6, 3, 0.5);
+  border: 1px solid rgba(234, 185, 95, 0.14);
+  border-radius: 9px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.manka-wide { grid-column: 1 / -1; }
+
+.manka-k {
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.manka-v {
+  font-size: 0.8rem;
+  color: var(--ivory);
+  line-height: 1.45;
+}
+
+.manka-v a { color: var(--gold-bright); }
+
+/* ─── Responsive Design (Tablet & Mobile 390x844) ───────────────────────── */
+@media (max-width: 1060px) {
+  .concert-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .console-shell { padding: 10px 10px 22px; gap: 10px; }
+  .atelier-bar { padding: 10px 12px; }
+  .brand-title { font-size: 1.25rem; }
+  .khunti-rack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .parda-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .parda-fret { min-height: 52px; }
+  .tumba-stage { grid-template-columns: 1fr; justify-items: center; }
+  .samay-chakra-wrap { width: 256px; height: 256px; }
+  .tumba-bowl { width: 172px; height: 172px; }
+  .now-playing-plaque { width: 100%; }
+  .langot-rail { grid-template-columns: 1fr; }
+  .ornament-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manka-grid { grid-template-columns: 1fr; }
+  .summary-right { display: none; }
+}
