@@ -209,10 +209,10 @@
     return JUST_CENTS[mod] || 0;
   }
 
-  function noteFreq(semitoneFromSa, octaveAdd = 0, extraCents = 0) {
+  function noteFreq(semitoneFromSa, octaveAdd = 0, extraCents = 0, tempered = false) {
     const r = currentRaga();
     const midi = rootMidi() + semitoneFromSa + octaveAdd;
-    const cents = swaraCents(semitoneFromSa, r) + extraCents;
+    const cents = (tempered ? 0 : swaraCents(semitoneFromSa, r)) + extraCents;
     return 440 * Math.pow(2, (midi - 69 + cents / 100) / 12);
   }
 
@@ -407,7 +407,7 @@
           volume: -2,
         }).connect(melChorus);
 
-        andolanLfo = new Tone.LFO({ frequency: 1.8, min: -14, max: 14 }).start();
+        andolanLfo = new Tone.LFO({ frequency: 0.7, min: -10, max: 10 }).start();
         andolanLfo.connect(melodySynth.detune);
         andolanLfo.amplitude.value = 0;
 
@@ -467,7 +467,7 @@
     const oscType = v.id === "bansuri" ? "triangle" : "sawtooth";
     melodySynth.set({
       oscillator: { type: oscType },
-      portamento: v.portamento,
+      portamento: v.id === "harmonium" ? 0 : v.portamento,
       envelope: { attack: v.attack, decay: v.decay, sustain: v.sustain, release: v.release },
       filterEnvelope: {
         baseFrequency: Math.round(480 * tMult),
@@ -628,6 +628,22 @@
 
   // ─── Expressive Arohana / Avarohana / Pakad Melodic Phrase Sequencer ───────
   function buildNextPhrase(r) {
+    let p = buildNextPhraseRaw(r);
+    const durbal = new Set(r.durbal || []);
+    const alpa = new Set(r.alpa || []);
+    if (durbal.size || alpa.size) {
+      p = p.filter((st) => {
+        const m = ((st % 12) + 12) % 12;
+        if (durbal.has(m)) return Math.random() < 0.3;
+        if (alpa.has(m)) return Math.random() < 0.5;
+        return true;
+      });
+      if (!p.length) p = [r.vadi];
+    }
+    return p;
+  }
+
+  function buildNextPhraseRaw(r) {
     const roll = Math.random();
     if (roll < 0.44 && r.pakad && r.pakad.length) {
       return pickRandom(r.pakad).slice();
@@ -654,6 +670,7 @@
     if (andolanLfo) {
       try { safeRampParam(andolanLfo.amplitude, 0, 0.04); } catch {}
     }
+    state.melNoteOn = false;
     if (melodySynth) {
       try { melodySynth.triggerRelease(safeAudioNow("mel")); } catch {}
     }
@@ -668,17 +685,37 @@
     state.lastSemitone = mod;
 
     if (state.audioReady && state.audioAwake && melodySynth) {
-      const hz = noteFreq(semitone, 12); // Concert middle-upper register around C4..C5
-      const hasAndolan = Array.isArray(r.andolan) && r.andolan.includes(mod);
+      const v = currentVoice();
+      const isHarmonium = v.id === "harmonium"; // fixed-pitch reeds: tempered, no meend/andolan
+      const hasAndolan = !isHarmonium && Array.isArray(r.andolan) && r.andolan.includes(mod);
+      const depth = r.andolanDepth || 18;
+      // Andolan swings DOWN toward the lower neighbour and back (asymmetric), slowly
+      const hz = noteFreq(semitone, 12, hasAndolan ? -depth / 2 : 0, isHarmonium); // Concert middle-upper register
       const t = safeAudioNow("mel");
       if (andolanLfo) {
-        try { safeRampParam(andolanLfo.amplitude, hasAndolan ? 1 : 0, 0.14); } catch {}
+        try {
+          andolanLfo.min = -depth / 2;
+          andolanLfo.max = depth / 2;
+          andolanLfo.frequency.value = r.andolanRate || 0.7;
+          safeRampParam(andolanLfo.amplitude, hasAndolan ? 1 : 0, 0.3);
+        } catch {}
       }
       try {
         clearTimeout(melodyReleaseTimer);
-        melodySynth.triggerAttack(hz, t, velocity);
+        const prevAbs = state.lastSemitoneAbs;
+        const interval = typeof prevAbs === "number" ? Math.abs(semitone - prevAbs) : 99;
+        const legatoVoice = v.id === "bansuri" || v.id === "esraj";
+        const sitarMeend = v.id === "sitar" && interval > 0 && interval <= 3 && Math.random() < 0.45;
+        if (state.melNoteOn && !adHoc && !isHarmonium && (legatoVoice || sitarMeend)) {
+          melodySynth.setNote(hz, t); // true meend: glide without re-plucking / re-tonguing
+        } else {
+          melodySynth.triggerAttack(hz, t, velocity);
+        }
+        state.melNoteOn = true;
+        state.lastSemitoneAbs = semitone;
         const holdMs = Math.max(220, durationSec * 920);
         melodyReleaseTimer = setTimeout(() => {
+          state.melNoteOn = false;
           try { if (melodySynth) melodySynth.triggerRelease(safeAudioNow("mel")); } catch {}
         }, holdMs);
       } catch {}
@@ -704,7 +741,8 @@
       }
       const st = state.phraseQueue.shift();
       const mod = ((st % 12) + 12) % 12;
-      const isRestingNyasa = mod === 0 || mod === r.vadi || mod === r.samvadi || state.phraseQueue.length === 0;
+      const nyasSet = Array.isArray(r.nyas) ? r.nyas.map((x) => ((x % 12) + 12) % 12) : [0, r.vadi, r.samvadi];
+      const isRestingNyasa = nyasSet.includes(mod) || state.phraseQueue.length === 0;
       const beatSec = 60 / state.bpm;
       const densityScale = (6.4 - state.alapLevel) * 0.5;
       const durSec = beatSec * densityScale * (isRestingNyasa ? 1.55 : 0.85) * (0.9 + Math.random() * 0.25);
@@ -746,19 +784,43 @@
       case "ka":
         bayan.triggerAttackRelease(bLo * 1.12, "32n", safeDrumTime("bayan", time), vel * 0.52);
         break;
-      case "ta":
       case "tin":
-      case "ti":
       case "tun":
-      case "ki":
-        tik.triggerAttackRelease("16n", safeDrumTime("tik", time), vel * (bol === "tin" ? 0.55 : 0.65));
-        strikeDayan(dHz, "32n", time, vel * 0.55);
+      case "tu":
+        strikeDayan(dHz, "8n", time, vel * 0.7); // open, ringing syahi stroke
         break;
+      case "ta":
+        strikeDayan(dHz, "16n", time, vel * 0.72);
+        tik.triggerAttackRelease("64n", safeDrumTime("tik", time), vel * 0.22);
+        break;
+      case "ti":
+      case "ki":
+        tik.triggerAttackRelease("32n", safeDrumTime("tik", time), vel * 0.6); // damped
+        strikeDayan(dHz, "64n", time, vel * 0.32);
+        break;
+      case "dhage":
+        bayan.triggerAttackRelease(bLo, "8n", safeDrumTime("bayan", time), vel);
+        strikeDayan(dHz, "32n", time, vel * 0.5);
+        break;
+      case "tirakita": {
+        const sub = (typeof Tone !== "undefined" ? Tone.Time("4n").toSeconds() : 0.5) / 4;
+        ["ti", "ra", "ki", "ta"].forEach((s, j) => {
+          const tt = time + j * sub;
+          if (s === "ki") {
+            bayan.triggerAttackRelease(bLo * 1.06, "64n", safeDrumTime("bayan", tt), vel * 0.4);
+          } else {
+            tik.triggerAttackRelease("64n", safeDrumTime("tik", tt), vel * 0.45);
+            strikeDayan(dHz, "64n", tt, vel * 0.3);
+          }
+        });
+        break;
+      }
       case "na":
         strikeDayan(dHz, "16n", time, vel * 0.78);
         break;
-      case "kat":
-        tik.triggerAttackRelease("32n", safeDrumTime("tik", time), vel * 0.5);
+      case "kat": // closed, non-resonant bayan slap
+        bayan.triggerAttackRelease(bLo * 1.5, "64n", safeDrumTime("bayan", time), vel * 0.5);
+        tik.triggerAttackRelease("64n", safeDrumTime("tik", time), vel * 0.35);
         break;
       case "ke":
         bayan.triggerAttackRelease(bLo * 1.06, "32n", safeDrumTime("bayan", time), vel * 0.45);

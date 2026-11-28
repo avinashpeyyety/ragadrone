@@ -68,3 +68,12 @@ The cyclic synth plucks `[droneString → Sa' → Sa' → Sa]` across an acousti
 
 - **Automatic Time-of-Day Start:** Resolves local time immediately on load and starts synthesis + visual tapestry; if the browser suspends Web Audio prior to a user gesture, any tap or keypress anywhere smoothly awakens audio cleanly without cutting or glitching.
 - **Files & Deployment:** Root files (`index.html`, `styles.css`, `ragas.js`, `tapestry.js`, `app.js`, `MUSIC.md`) mirror identically into `docs/` via `.github/workflows/deploy-pages.yml` on push to `main`.
+
+---
+
+## 7. Fidelity Revision (Nov 2026)
+
+- **Just-Intonation fix:** komal `r`/`g`/`d` now sit at their intended 16:15 / 6:5 / 8:5 (111.7¢ / 315.6¢ / 813.7¢); ati-komal shades live only in per-raga `shruti` overrides (Darbari, Todi, Multani, Marwa).
+- **Raga grammar:** per-raga `nyas`, `durbal` and `alpa` swaras (Marwa's weak Sa, Deshkar's weak Re & uttarang focus, Multani's sparing r/d); vakra fixes for Darbari (`S' d n P`) and Alhaiya Bilawal (`G R G P`, `G m R S`); Bhairavi moved to morning.
+- **Andolan & meend:** slow (0.5–0.7 Hz) asymmetric andolan that swings below the swara (Darbari deepest); true legato meend on Bansuri/Esraj and post-pluck meend on Sitar; Harmonium is fixed-pitch (12-TET, no meend/andolan).
+- **Taal thekas:** corrected Teentaal (matras 9/13), Ektaal (`Dhin Dhin | DhaGe TiRaKiTa | Tu Na | Kat Ta | DhaGe TiRaKiTa | Dhin Na`), Deepchandi (3+4+3+4) and khali placement for Dadra, Keherwa, Rupak; ringing *Tin/Tun*, damped *Ti/Ki*, closed bayan *Kat*.

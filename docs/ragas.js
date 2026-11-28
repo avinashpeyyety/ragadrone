@@ -38,14 +38,14 @@
   // Ensures beatless harmonic alignment against the Sa-Pa / Sa-Ma Tanpura drone
   const JUST_CENTS = {
     0: 0.0,     // Sa  1:1
-    1: -11.7,   // r   16:15 (111.7c)
+    1: 11.7,    // r   16:15 (111.7c)
     2: 3.9,     // R   9:8   (203.9c)
-    3: -15.6,   // g   6:5 / 32:27 (284.4c–315.6c classical minor third)
+    3: 15.6,    // g   6:5 (315.6c); ati-komal shades are set per raga via `shruti`
     4: -13.7,   // G   5:4   (386.3c)
     5: -2.0,    // m   4:3   (498.0c)
     6: -9.8,    // M#  45:32 (590.2c)
     7: 2.0,     // P   3:2   (702.0c)
-    8: -13.7,   // d   8:5 / 128:81
+    8: 13.7,    // d   8:5 (813.7c)
     9: -15.6,   // D   5:3   (884.4c)
     10: -3.9,   // n   16:9  (996.1c)
     11: -11.7,  // N   15:8  (1088.3c)
@@ -162,11 +162,11 @@
       vadi: 5,
       samvadi: 0,
       droneString: 5,
-      andolan: [1, 5],
+      andolan: [1],
       defaultTaal: "ektaal",
       defaultBpm: 72,
       timbre: "mellow",
-      shruti: { 1: -18, 6: 6, 8: -18 },
+      shruti: { 1: -10, 6: 6, 8: -8 },
       palette: {
         bgDeep: "#110d24",
         bgMid: "#241942",
@@ -193,11 +193,11 @@
       vadi: 9,
       samvadi: 4,
       droneString: 11,
-      andolan: [1, 9],
+      andolan: [],
       defaultTaal: "teentaal",
       defaultBpm: 92,
       timbre: "bright",
-      shruti: { 1: -16, 6: 10 },
+      shruti: { 1: -10, 6: 10 },
       palette: {
         bgDeep: "#141022",
         bgMid: "#2c1b3b",
@@ -230,7 +230,9 @@
       defaultTaal: "teentaal",
       defaultBpm: 76,
       timbre: "dark",
-      shruti: { 1: -18, 8: -18 },
+      shruti: { 1: -10, 8: -8 },
+      andolanDepth: 22,
+      andolanRate: 0.6,
       palette: {
         bgDeep: "#1a0e0b",
         bgMid: "#361810",
@@ -261,7 +263,7 @@
       defaultTaal: "teentaal",
       defaultBpm: 80,
       timbre: "mellow",
-      shruti: { 1: -16 },
+      shruti: { 1: -10 },
       palette: {
         bgDeep: "#1a130b",
         bgMid: "#382412",
@@ -282,8 +284,8 @@
       rasa: "Radiant morning clarity and serene optimism",
       swaras: "S R G m P D n N",
       notes: [0, 2, 4, 5, 7, 9, 10, 11],
-      arohana: [0, 2, 4, 5, 7, 9, 11, 12],
-      avarohana: [12, 11, 9, 10, 9, 7, 5, 4, 2, 0],
+      arohana: [0, 4, 2, 4, 7, 9, 11, 12],
+      avarohana: [12, 11, 9, 10, 9, 7, 5, 4, 5, 2, 0],
       pakad: [[0, 2, 4, 7], [9, 10, 9, 7], [5, 4, 2, 0]],
       vadi: 9,
       samvadi: 4,
@@ -325,6 +327,8 @@
       defaultBpm: 72,
       timbre: "dark",
       shruti: { 1: -22, 3: -24, 8: -20 },
+      andolanDepth: 22,
+      andolanRate: 0.6,
       palette: {
         bgDeep: "#14101c",
         bgMid: "#2c1e3a",
@@ -377,7 +381,9 @@
       notes: [0, 2, 4, 7, 9],
       arohana: [0, 2, 4, 7, 9, 12],
       avarohana: [12, 9, 7, 4, 2, 0],
-      pakad: [[7, 9, 12, 9, 7], [4, 7, 9, 7, 4, 2, 0]],
+      pakad: [[7, 9, 12, 9, 7], [4, 7, 9, 7, 4, 7], [9, 12, 9, 7, 4, 7, 9, 7]],
+      nyas: [7, 9, 12],
+      durbal: [2],
       vadi: 9,
       samvadi: 4,
       droneString: 7,
@@ -475,7 +481,8 @@
       vadi: 7,
       samvadi: 0,
       droneString: 7,
-      andolan: [3, 8],
+      andolan: [],
+      alpa: [1, 8],
       defaultTaal: "teentaal",
       defaultBpm: 80,
       timbre: "dark",
@@ -568,6 +575,8 @@
       pakad: [[9, 6, 4, 1], [1, 4, 6, 9, 4, 1], [1, 0]],
       vadi: 1,
       samvadi: 9,
+      nyas: [1, 9],
+      durbal: [0],
       droneString: 11,
       andolan: [1],
       defaultTaal: "ektaal",
@@ -627,7 +636,7 @@
       swaras: "S R g m P d n",
       notes: [0, 2, 3, 5, 7, 8, 10],
       arohana: [-2, 0, 2, 3, 5, 7, 8, 10, 12],
-      avarohana: [12, 10, 8, 7, 5, 3, 5, 2, 0],
+      avarohana: [12, 8, 10, 7, 5, 3, 5, 2, 0],
       pakad: [[0, 2, 3, 2, 0], [-2, -4, -5, -2, 0], [8, 10, 7, 5, 3, 2, 0]],
       vadi: 2,
       samvadi: 7,
@@ -637,6 +646,8 @@
       defaultBpm: 62,
       timbre: "dark",
       shruti: { 3: -26, 8: -24 },
+      andolanDepth: 32,
+      andolanRate: 0.5,
       palette: {
         bgDeep: "#080714",
         bgMid: "#161130",
@@ -759,7 +770,7 @@
       defaultTaal: "jhaptal",
       defaultBpm: 60,
       timbre: "dark",
-      shruti: { 3: -20, 8: -18 },
+      shruti: { 3: 4, 8: 6 },
       palette: {
         bgDeep: "#050712",
         bgMid: "#0e132b",
@@ -776,8 +787,8 @@
       script: "भैरवी",
       tradition: "Hindustani",
       thaat: "Bhairavi Thaat",
-      prahar: "nishitha",
-      rasa: "Eternal pathos and blissful nocturnal resolution",
+      prahar: "pratah",
+      rasa: "Eternal pathos and blissful concert-closing resolution",
       swaras: "S r g m P d n",
       notes: [0, 1, 3, 5, 7, 8, 10],
       arohana: [0, 1, 3, 5, 7, 8, 10, 12],
@@ -790,7 +801,7 @@
       defaultTaal: "dadra",
       defaultBpm: 76,
       timbre: "mellow",
-      shruti: { 1: -18, 3: -18, 8: -18 },
+      shruti: { 1: -10, 3: 4, 8: -8 },
       palette: {
         bgDeep: "#0f0814",
         bgMid: "#241333",
@@ -1021,7 +1032,7 @@
       tradition: "Carnatic",
       thaat: "Janya · Harikambhoji (28)",
       prahar: "sandhiprakash",
-      rasa: "Limped stillness, pure melodic beauty",
+      rasa: "Limpid stillness, pure melodic beauty",
       swaras: "S Ri₂ Ga₃ Pa Dha₂",
       notes: [0, 2, 4, 7, 9],
       arohana: [0, 2, 4, 7, 9, 12],
@@ -1094,7 +1105,7 @@
       defaultTaal: "rupaka_c",
       defaultBpm: 66,
       timbre: "dark",
-      shruti: { 3: -20, 8: -18 },
+      shruti: { 3: 4, 8: 6 },
       palette: {
         bgDeep: "#060814",
         bgMid: "#101730",
@@ -1114,8 +1125,8 @@
       tradition: "Hindustani",
       matras: 16,
       vibhag: "4+4+4+4",
-      display: "Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Ta Tin Tin Ta | Dha Dhin Dhin Dha",
-      bols: ["dha", "dhin", "dhin", "dha", "dha", "dhin", "dhin", "dha", "ta", "tin", "tin", "ta", "dha", "dhin", "dhin", "dha"],
+      display: "Dha Dhin Dhin Dha | Dha Dhin Dhin Dha | Dha Tin Tin Ta | Ta Dhin Dhin Dha",
+      bols: ["dha", "dhin", "dhin", "dha", "dha", "dhin", "dhin", "dha", "dha", "tin", "tin", "ta", "ta", "dhin", "dhin", "dha"],
       light: [8, 9, 10, 11],
     },
     ektaal: {
@@ -1123,9 +1134,9 @@
       tradition: "Hindustani",
       matras: 12,
       vibhag: "2+2+2+2+2+2",
-      display: "Dhin Dhin | Dha Ge | Dhin Dhin | Dha Ge | Tin Na | Kat Ta",
-      bols: ["dhin", "dhin", "dha", "ge", "dhin", "dhin", "dha", "ge", "tin", "na", "kat", "ta"],
-      light: [8, 9, 10, 11],
+      display: "Dhin Dhin | DhaGe TiRaKiTa | Tu Na | Kat Ta | DhaGe TiRaKiTa | Dhin Na",
+      bols: ["dhin", "dhin", "dhage", "tirakita", "tu", "na", "kat", "ta", "dhage", "tirakita", "dhin", "na"],
+      light: [2, 3, 6, 7],
     },
     jhaptal: {
       name: "Jhaptal",
@@ -1143,7 +1154,7 @@
       vibhag: "3+2+2",
       display: "Tin Tin Na | Dhin Na | Dhin Na",
       bols: ["tin", "tin", "na", "dhin", "na", "dhin", "na"],
-      light: [0, 1],
+      light: [0, 1, 2],
     },
     dadra: {
       name: "Dadra",
@@ -1152,7 +1163,7 @@
       vibhag: "3+3",
       display: "Dha Dhin Na | Dha Tin Na",
       bols: ["dha", "dhin", "na", "dha", "tin", "na"],
-      light: [2, 5],
+      light: [3, 4, 5],
     },
     keherwa: {
       name: "Keherwa",
@@ -1161,16 +1172,16 @@
       vibhag: "4+4",
       display: "Dha Ge Na Tin | Na Ka Dhin Na",
       bols: ["dha", "ge", "na", "tin", "na", "ka", "dhin", "na"],
-      light: [1, 4, 5],
+      light: [4, 5, 6, 7],
     },
     deepchandi: {
       name: "Deepchandi",
       tradition: "Hindustani",
       matras: 14,
       vibhag: "3+4+3+4",
-      display: "Dha Dha Dhin Ta | Ke Na Ti Dha Dhin Ta | Dha Dha Dhin Ta | Ke Na Ti Dha Dhin Ta",
-      bols: ["dha", "dha", "dhin", "ta", "ke", "na", "ti", "dha", "dhin", "ta", "dha", "dha", "dhin", "ta"],
-      light: [4, 5, 6, 7],
+      display: "Dha Dhin – | Dha Dha Tin – | Ta Tin – | Dha Dha Dhin –",
+      bols: ["dha", "dhin", "-", "dha", "dha", "tin", "-", "ta", "tin", "-", "dha", "dha", "dhin", "-"],
+      light: [7, 8, 9],
     },
     adi: {
       name: "Adi Tala",
