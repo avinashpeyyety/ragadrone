@@ -85,6 +85,8 @@
   let dronePadOscs = [], dronePadEnv, dronePadFilter, tanpuraStrings = [], tanpuraFilter;
   let melodySynth, melodyFilter, andolanLfo;
   let bayan, dayan, dayanPing, tik, tablaSeq = null;
+  let pmReady = false, pmTanpura = [], pmVoice = null, pmTarab = null, pmTarabGain = null, pmDrum = null;
+  let phraseArcStep = 0;
   let soundFadeTimeout = null;
   let ensureAudioPromise = null;
 
@@ -353,20 +355,42 @@
         const limiter = new Tone.Limiter(-2.5).toDestination();
         masterGain = new Tone.Gain(state.playing ? 0.72 : 0).connect(limiter);
 
-        // Parallel reverb send so dry output speaks immediately without waiting for convolver IR generation
-        const reverbSend = new Tone.Gain(0.24);
-        reverb = new Tone.Reverb({ decay: 2.0, preDelay: 0.025, wet: 1 }).connect(masterGain);
-        reverbSend.connect(reverb);
-        if (reverb.ready && typeof reverb.ready.catch === "function") {
-          reverb.ready.catch(() => {});
+        // Warm stereo baithak convolution room (1.15s acoustic chamber; tighter send on drums)
+        const rawCtx = Tone.context.rawContext;
+        const melReverbSend = new Tone.Gain(0.24);
+        const drumReverbSend = new Tone.Gain(0.11);
+        try {
+          const irLen = Math.round(rawCtx.sampleRate * 1.15);
+          const irBuf = rawCtx.createBuffer(2, irLen, rawCtx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = irBuf.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < irLen; i++) {
+              const t = i / rawCtx.sampleRate;
+              const env = Math.exp(-t * 4.4) * (1 - Math.exp(-t * 110));
+              const w = (Math.random() * 2 - 1) * env;
+              lp = lp * 0.72 + w * 0.28; // warm wooden-room high-frequency damping
+              d[i] = lp * (i < rawCtx.sampleRate * 0.03 ? 0.5 : 0.34);
+            }
+          }
+          const conv = rawCtx.createConvolver();
+          conv.buffer = irBuf;
+          melReverbSend.connect(conv);
+          drumReverbSend.connect(conv);
+          conv.connect(masterGain.input);
+          reverb = conv;
+        } catch {
+          reverb = new Tone.Reverb({ decay: 1.5, preDelay: 0.02, wet: 1 }).connect(masterGain);
+          melReverbSend.connect(reverb);
+          drumReverbSend.connect(reverb);
         }
 
         droneGain = new Tone.Gain(0).connect(masterGain);
         loopGain = new Tone.Gain(0).connect(masterGain);
         tablaGain = new Tone.Gain(0).connect(masterGain);
-        droneGain.connect(reverbSend);
-        loopGain.connect(reverbSend);
-        tablaGain.connect(reverbSend);
+        droneGain.connect(melReverbSend);
+        loopGain.connect(melReverbSend);
+        tablaGain.connect(drumReverbSend);
 
         // 1. Persistent Miraj Tanpura Drone Bed (4 detuned oscillators provide organic chorus beating directly)
         dronePadFilter = new Tone.Filter({ frequency: 1180, type: "lowpass", rolloff: -24, Q: 1.4 }).connect(droneGain);
@@ -440,6 +464,32 @@
           volume: -8,
         }).connect(tablaGain);
 
+        // 4. Load Pure Physical-Model AudioWorklet (Karplus-Strong Jawari Tanpura/Sitar, Tarab, Bowed Esraj, Bansuri, Reed Harmonium, Modal Tabla/Mridangam)
+        if (Tone.context && typeof Tone.context.addAudioWorkletModule === "function") {
+          try {
+            await Tone.context.addAudioWorkletModule("physical-models.js");
+            pmTanpura = [0, 1, 2, 3].map(() => {
+              const n = Tone.context.createAudioWorkletNode("orion-string", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+              n.port.postMessage({ type: "config", preset: "tanpura" });
+              Tone.connect(n, tanpuraFilter);
+              return n;
+            });
+            pmVoice = Tone.context.createAudioWorkletNode("orion-voice", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+            Tone.connect(pmVoice, melodyFilter);
+            pmTarab = Tone.context.createAudioWorkletNode("orion-tarab", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+            pmTarabGain = new Tone.Gain(0.28).connect(melodyFilter);
+            Tone.connect(pmVoice, pmTarab);
+            Tone.connect(pmTarab, pmTarabGain);
+            pmDrum = Tone.context.createAudioWorkletNode("orion-drum", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+            Tone.connect(pmDrum, tablaGain);
+            pmReady = true;
+            console.log("🎵 Physical-model AudioWorklet active (Tanpura, Sitar+Tarab, Esraj, Bansuri, Harmonium, Modal Tabla/Mridangam)");
+          } catch (pmErr) {
+            console.warn("Physical-model AudioWorklet unavailable; using Tone.js fallback:", pmErr);
+            pmReady = false;
+          }
+        }
+
         state.audioReady = true;
         state.audioAwake = Tone.context.state === "running";
         applyVoiceAndRagaTimbre();
@@ -454,15 +504,38 @@
     return ensureAudioPromise;
   }
 
+  function tuneTarabToRaga() {
+    if (!pmReady || !pmTarab) return;
+    const r = currentRaga();
+    const freqs = [];
+    for (const st of r.notes) freqs.push(noteFreq(st, 12));
+    for (const st of r.notes) {
+      if (freqs.length >= 13) break;
+      freqs.push(noteFreq(st, 24));
+    }
+    try { pmTarab.port.postMessage({ type: "tune", freqs }); } catch {}
+  }
+
   function applyVoiceAndRagaTimbre() {
     if (!state.audioReady) return;
     const r = currentRaga();
     const v = currentVoice();
     const tMult = TIMBRE_MULT[r.timbre] || 1.0;
 
-    melodyFilter.frequency.rampTo(Math.round(v.cutoff * tMult), 0.35);
+    melodyFilter.frequency.rampTo(Math.round(v.cutoff * tMult * (pmReady ? 1.45 : 1.0)), 0.35);
     dronePadFilter.frequency.rampTo(r.timbre === "dark" ? 950 : r.timbre === "bright" ? 1380 : 1180, 0.35);
-    tanpuraFilter.frequency.rampTo(r.timbre === "dark" ? 1750 : r.timbre === "bright" ? 2500 : 2100, 0.35);
+    tanpuraFilter.frequency.rampTo(r.timbre === "dark" ? 2600 : r.timbre === "bright" ? 3800 : 3200, 0.35);
+
+    if (pmReady && pmVoice) {
+      try {
+        pmVoice.port.postMessage({ type: "model", id: v.id, portamento: v.id === "harmonium" ? 0 : v.portamento });
+        if (pmTarabGain) {
+          const hasTarab = v.id === "sitar" || v.id === "esraj";
+          safeRampParam(pmTarabGain.gain, hasTarab ? (v.id === "sitar" ? 0.32 : 0.22) : 0, 0.15);
+        }
+        tuneTarabToRaga();
+      } catch {}
+    }
 
     const oscType = v.id === "bansuri" ? "triangle" : "sawtooth";
     melodySynth.set({
@@ -552,9 +625,16 @@
     if (dronePadEnv) {
       try { safeRampParam(dronePadEnv.gain, 0, 0.16); } catch {}
     }
-    tanpuraStrings.forEach((s) => {
-      try { s.triggerRelease(safeAudioNow("drone")); } catch {}
-    });
+    if (pmReady && pmTanpura.length) {
+      const now = Tone.context.rawContext.currentTime;
+      pmTanpura.forEach((n) => {
+        try { n.port.postMessage({ type: "damp", time: now }); } catch {}
+      });
+    } else {
+      tanpuraStrings.forEach((s) => {
+        try { s.triggerRelease(safeAudioNow("drone")); } catch {}
+      });
+    }
   }
 
   function syncDrone() {
@@ -566,30 +646,47 @@
     }
     const r = currentRaga();
     const strSemitones = [r.droneString, 12, 12, 0]; // Pa/Ma/Ni -> Upper Sa' -> Upper Sa' -> Low Sa
-    const gapsMs = [1080, 840, 1080, 1520];
+    const gapsMs = [1220, 960, 1220, 1780]; // Natural slow Miraj tanpura cycle (~5.2s) with 6-9s overlapping ring
 
     if (state.audioReady && state.audioAwake && dronePadOscs.length === 4 && dronePadEnv) {
-      const targetFreqs = [noteFreq(0, 0), noteFreq(0, 0), noteFreq(r.droneString, 0), noteFreq(0, 12)];
-      dronePadOscs.forEach((osc, i) => {
-        try { osc.frequency.rampTo(targetFreqs[i], 0.3); } catch {}
-      });
-      try { safeRampParam(dronePadEnv.gain, 0.42, 0.85); } catch {}
+      if (pmReady) {
+        // Pure physical tanpura: silence the synthetic sawtooth pad completely
+        try { safeRampParam(dronePadEnv.gain, 0, 0.25); } catch {}
+      } else {
+        const targetFreqs = [noteFreq(0, 0), noteFreq(0, 0), noteFreq(r.droneString, 0), noteFreq(0, 12)];
+        dronePadOscs.forEach((osc, i) => {
+          try { osc.frequency.rampTo(targetFreqs[i], 0.3); } catch {}
+        });
+        try { safeRampParam(dronePadEnv.gain, 0.42, 0.85); } catch {}
+      }
     }
+    tuneTarabToRaga();
 
     state.tanpuraIdx = 0;
     const stepPluck = () => {
       if (!state.playing || !state.droneOn) return;
       const idx = state.tanpuraIdx % 4;
       const semi = strSemitones[idx];
-      if (state.audioReady && state.audioAwake && tanpuraStrings[idx]) {
-        try {
-          tanpuraStrings[idx].triggerAttackRelease(noteFreq(semi, 0), 1.3, safeAudioNow("drone"), idx === 3 ? 0.92 : 0.74);
-        } catch {}
+      if (state.audioReady && state.audioAwake) {
+        if (pmReady && pmTanpura[idx]) {
+          try {
+            // Subtle organic human pluck nuance: slight +/-1.2c tuning warmth on duplicate Joda Sa' strings & velocity variation
+            const jodaOffset = idx === 1 ? -0.9 : idx === 2 ? 0.9 : 0;
+            const hz = noteFreq(semi, 0, jodaOffset);
+            const vel = (idx === 3 ? 0.92 : 0.72) * (0.94 + Math.random() * 0.12);
+            pmTanpura[idx].port.postMessage({ type: "pluck", freq: hz, vel, time: Tone.context.rawContext.currentTime + 0.015 });
+          } catch {}
+        } else if (tanpuraStrings[idx]) {
+          try {
+            tanpuraStrings[idx].triggerAttackRelease(noteFreq(semi, 0), 1.3, safeAudioNow("drone"), idx === 3 ? 0.92 : 0.74);
+          } catch {}
+        }
       }
       flashStringUI(idx);
       tapestry.triggerDronePluck(idx);
       state.tanpuraIdx++;
-      state.tanpuraTimer = setTimeout(stepPluck, gapsMs[idx]);
+      const jitterMs = Math.round((Math.random() - 0.5) * 70);
+      state.tanpuraTimer = setTimeout(stepPluck, Math.max(400, gapsMs[idx] + jitterMs));
     };
     stepPluck();
   }
@@ -643,23 +740,52 @@
     return p;
   }
 
+  // ─── Per-Raga Grammar Transition Graph + Alap Arc Phrase Generator ─────────
+  const ragaGraphCache = new Map();
+  function getRagaGraph(r) {
+    if (ragaGraphCache.has(r.id)) return ragaGraphCache.get(r.id);
+    const edges = new Map();
+    const addSeq = (seq, weight) => {
+      for (let i = 0; i < seq.length - 1; i++) {
+        const a = seq[i], b = seq[i + 1];
+        if (!edges.has(a)) edges.set(a, []);
+        for (let w = 0; w < weight; w++) edges.get(a).push(b);
+      }
+    };
+    addSeq(r.arohana, 2);
+    addSeq(r.avarohana, 2);
+    (r.pakad || []).forEach((p) => addSeq(p, 4)); // pakad transitions strongly favoured
+    ragaGraphCache.set(r.id, edges);
+    return edges;
+  }
+
   function buildNextPhraseRaw(r) {
+    phraseArcStep = (phraseArcStep + 1) % 6;
     const roll = Math.random();
-    if (roll < 0.44 && r.pakad && r.pakad.length) {
+    // 45% canonical pakad/sanchara motif
+    if (roll < 0.45 && r.pakad && r.pakad.length) {
       return pickRandom(r.pakad).slice();
     }
-    if (roll < 0.72) {
-      const len = 3 + Math.floor(Math.random() * Math.min(4, r.arohana.length - 2));
-      const start = Math.floor(Math.random() * Math.max(1, r.arohana.length - len));
-      return r.arohana.slice(start, start + len);
+    // 55% grammar-legal random walk along the raga's directed chalan graph (guided by Alap register arc)
+    const edges = getRagaGraph(r);
+    const nyasList = Array.isArray(r.nyas) && r.nyas.length ? r.nyas : [0, r.vadi, r.samvadi];
+    const startPool = phraseArcStep <= 1
+      ? r.arohana.filter((x) => x <= 5)
+      : phraseArcStep <= 3
+        ? [r.vadi, ...nyasList]
+        : r.avarohana.filter((x) => x >= 5);
+    let cur = startPool.length ? pickRandom(startPool) : r.arohana[0];
+    const targetLen = 4 + Math.floor(Math.random() * 4);
+    const out = [cur];
+    for (let i = 1; i < targetLen; i++) {
+      const nexts = edges.get(cur);
+      if (!nexts || !nexts.length) break;
+      const nxt = pickRandom(nexts);
+      out.push(nxt);
+      cur = nxt;
+      if (i >= 3 && nyasList.includes(((cur % 12) + 12) % 12) && Math.random() < 0.45) break;
     }
-    const len = 3 + Math.floor(Math.random() * Math.min(4, r.avarohana.length - 2));
-    const start = Math.floor(Math.random() * Math.max(1, r.avarohana.length - len));
-    const desc = r.avarohana.slice(start, start + len);
-    if (desc[desc.length - 1] !== 0 && desc[desc.length - 1] !== r.vadi && Math.random() < 0.5) {
-      desc.push(Math.random() < 0.5 ? r.vadi : 0);
-    }
-    return desc;
+    return out;
   }
 
   function stopRagaLoop() {
@@ -667,10 +793,17 @@
     state.phraseStepTimer = null;
     clearTimeout(melodyReleaseTimer);
     melodyReleaseTimer = null;
+    state.melNoteOn = false;
+    if (pmReady && pmVoice) {
+      const now = Tone.context.rawContext.currentTime;
+      try {
+        pmVoice.port.postMessage({ type: "andolan", depth: 0, rate: 0.7, time: now });
+        pmVoice.port.postMessage({ type: "noteOff", time: now });
+      } catch {}
+    }
     if (andolanLfo) {
       try { safeRampParam(andolanLfo.amplitude, 0, 0.04); } catch {}
     }
-    state.melNoteOn = false;
     if (melodySynth) {
       try { melodySynth.triggerRelease(safeAudioNow("mel")); } catch {}
     }
@@ -684,41 +817,62 @@
     const prev = state.lastSemitone;
     state.lastSemitone = mod;
 
-    if (state.audioReady && state.audioAwake && melodySynth) {
+    if (state.audioReady && state.audioAwake && (pmReady || melodySynth)) {
       const v = currentVoice();
       const isHarmonium = v.id === "harmonium"; // fixed-pitch reeds: tempered, no meend/andolan
       const hasAndolan = !isHarmonium && Array.isArray(r.andolan) && r.andolan.includes(mod);
       const depth = r.andolanDepth || 18;
       // Andolan swings DOWN toward the lower neighbour and back (asymmetric), slowly
-      const hz = noteFreq(semitone, 12, hasAndolan ? -depth / 2 : 0, isHarmonium); // Concert middle-upper register
-      const t = safeAudioNow("mel");
-      if (andolanLfo) {
+      const hz = noteFreq(semitone, 12, hasAndolan ? -depth / 2 : 0, isHarmonium);
+      const prevAbs = state.lastSemitoneAbs;
+      const interval = typeof prevAbs === "number" ? Math.abs(semitone - prevAbs) : 99;
+      const legatoVoice = v.id === "bansuri" || v.id === "esraj";
+      const sitarMeend = v.id === "sitar" && interval > 0 && interval <= 3 && Math.random() < 0.45;
+      const doMeend = state.melNoteOn && !adHoc && !isHarmonium && (legatoVoice || sitarMeend);
+
+      clearTimeout(melodyReleaseTimer);
+      if (pmReady && pmVoice) {
+        const now = Tone.context.rawContext.currentTime + 0.015;
         try {
-          andolanLfo.min = -depth / 2;
-          andolanLfo.max = depth / 2;
-          andolanLfo.frequency.value = r.andolanRate || 0.7;
-          safeRampParam(andolanLfo.amplitude, hasAndolan ? 1 : 0, 0.3);
+          pmVoice.port.postMessage({ type: "andolan", depth: hasAndolan ? depth : 0, rate: r.andolanRate || 0.7, time: now });
+          if (doMeend) {
+            pmVoice.port.postMessage({ type: "glide", freq: hz, time: now });
+          } else {
+            pmVoice.port.postMessage({ type: "noteOn", freq: hz, vel: velocity, time: now });
+          }
+          state.melNoteOn = true;
+          state.lastSemitoneAbs = semitone;
+          const holdMs = Math.max(220, durationSec * 920);
+          melodyReleaseTimer = setTimeout(() => {
+            state.melNoteOn = false;
+            try { if (pmVoice) pmVoice.port.postMessage({ type: "noteOff", time: Tone.context.rawContext.currentTime + 0.01 }); } catch {}
+          }, holdMs);
+        } catch {}
+      } else {
+        const t = safeAudioNow("mel");
+        if (andolanLfo) {
+          try {
+            andolanLfo.min = -depth / 2;
+            andolanLfo.max = depth / 2;
+            andolanLfo.frequency.value = r.andolanRate || 0.7;
+            safeRampParam(andolanLfo.amplitude, hasAndolan ? 1 : 0, 0.3);
+          } catch {}
+        }
+        try {
+          if (doMeend) {
+            melodySynth.setNote(hz, t);
+          } else {
+            melodySynth.triggerAttack(hz, t, velocity);
+          }
+          state.melNoteOn = true;
+          state.lastSemitoneAbs = semitone;
+          const holdMs = Math.max(220, durationSec * 920);
+          melodyReleaseTimer = setTimeout(() => {
+            state.melNoteOn = false;
+            try { if (melodySynth) melodySynth.triggerRelease(safeAudioNow("mel")); } catch {}
+          }, holdMs);
         } catch {}
       }
-      try {
-        clearTimeout(melodyReleaseTimer);
-        const prevAbs = state.lastSemitoneAbs;
-        const interval = typeof prevAbs === "number" ? Math.abs(semitone - prevAbs) : 99;
-        const legatoVoice = v.id === "bansuri" || v.id === "esraj";
-        const sitarMeend = v.id === "sitar" && interval > 0 && interval <= 3 && Math.random() < 0.45;
-        if (state.melNoteOn && !adHoc && !isHarmonium && (legatoVoice || sitarMeend)) {
-          melodySynth.setNote(hz, t); // true meend: glide without re-plucking / re-tonguing
-        } else {
-          melodySynth.triggerAttack(hz, t, velocity);
-        }
-        state.melNoteOn = true;
-        state.lastSemitoneAbs = semitone;
-        const holdMs = Math.max(220, durationSec * 920);
-        melodyReleaseTimer = setTimeout(() => {
-          state.melNoteOn = false;
-          try { if (melodySynth) melodySynth.triggerRelease(safeAudioNow("mel")); } catch {}
-        }, holdMs);
-      } catch {}
     }
 
     highlightFret(mod, adHoc);
@@ -769,6 +923,75 @@
     const dHz = dayanSaHz();
     const bLo = bayanSaHz(0);
     const bHi = bayanSaHz(2);
+
+    // Pure Physical-Model Modal Tabla (Hindustani) & Mridangam (Carnatic)
+    if (pmReady && pmDrum) {
+      const isCarnatic = t.tradition === "Carnatic";
+      const treble = isCarnatic ? "valanthalai" : "dayan";
+      const bass = isCarnatic ? "thoppi" : "bayan";
+      const fire = (kind, freq, v, dur, at = time) => {
+        const atSec = Math.max(Tone.context.rawContext.currentTime + 0.002, Number(at) || 0);
+        try { pmDrum.port.postMessage({ type: "strike", kind, freq, vel: v, dur, time: atSec }); } catch {}
+      };
+      switch (bol) {
+        case "dha":
+          fire(bass, bLo, vel, 0.14);
+          fire(treble, dHz, vel * 0.72, 0.22);
+          break;
+        case "dhin":
+        case "dhi":
+          fire(bass, bHi, vel * 0.9, 0.16);
+          fire(treble, dHz, vel * 0.8, 0.28);
+          break;
+        case "ge":
+        case "ka":
+          fire(bass, bLo * 1.08, vel * 0.65, 0.12);
+          break;
+        case "tin":
+        case "tun":
+        case "tu":
+          fire(treble, dHz, vel * 0.78, 0.34); // open, ringing syahi stroke
+          break;
+        case "ta":
+          fire(treble, dHz, vel * 0.76, 0.2);
+          fire("tik", 0, vel * 0.22, 0.02);
+          break;
+        case "na":
+          fire(treble, dHz, vel * 0.82, 0.26);
+          break;
+        case "ti":
+        case "ki":
+          fire("tik", 0, vel * 0.55, 0.03);
+          fire(treble, dHz, vel * 0.38, 0.05); // damped
+          break;
+        case "dhage":
+          fire(bass, bLo, vel, 0.16);
+          fire(treble, dHz, vel * 0.68, 0.18);
+          break;
+        case "tirakita": {
+          const sub = (typeof Tone !== "undefined" ? Tone.Time("4n").toSeconds() : 0.5) / 4;
+          ["ti", "ra", "ki", "ta"].forEach((s, j) => {
+            const tt = time + j * sub;
+            if (s === "ki") fire(bass, bLo * 1.08, vel * 0.48, 0.04, tt);
+            else {
+              fire("tik", 0, vel * 0.42, 0.02, tt);
+              fire(treble, dHz, vel * 0.34, 0.04, tt);
+            }
+          });
+          break;
+        }
+        case "kat":
+          fire(bass, bLo * 1.45, vel * 0.65, 0.03); // closed palm slap
+          fire("tik", 0, vel * 0.32, 0.02);
+          break;
+        case "ke":
+          fire(bass, bLo * 1.15, vel * 0.48, 0.04);
+          break;
+        default:
+          break;
+      }
+      return;
+    }
 
     switch (bol) {
       case "dha":

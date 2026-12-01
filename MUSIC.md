@@ -77,3 +77,11 @@ The cyclic synth plucks `[droneString → Sa' → Sa' → Sa]` across an acousti
 - **Raga grammar:** per-raga `nyas`, `durbal` and `alpa` swaras (Marwa's weak Sa, Deshkar's weak Re & uttarang focus, Multani's sparing r/d); vakra fixes for Darbari (`S' d n P`) and Alhaiya Bilawal (`G R G P`, `G m R S`); Bhairavi moved to morning.
 - **Andolan & meend:** slow (0.5–0.7 Hz) asymmetric andolan that swings below the swara (Darbari deepest); true legato meend on Bansuri/Esraj and post-pluck meend on Sitar; Harmonium is fixed-pitch (12-TET, no meend/andolan).
 - **Taal thekas:** corrected Teentaal (matras 9/13), Ektaal (`Dhin Dhin | DhaGe TiRaKiTa | Tu Na | Kat Ta | DhaGe TiRaKiTa | Dhin Na`), Deepchandi (3+4+3+4) and khali placement for Dadra, Keherwa, Rupak; ringing *Tin/Tun*, damped *Ti/Ki*, closed bayan *Kat*.
+- **Pure Physical-Model Instruments (`physical-models.js` AudioWorklet):**
+  - **Tanpura:** 4 independent Karplus–Strong strings with displacement-dependent *jawari* bridge shimmer ringing 6–9 s with organic timing/velocity nuance (synthetic sawtooth pad silenced).
+  - **Sitar + Tarab:** Karplus–Strong jawari pluck + 11–13 sympathetic *tarab* resonator strings dynamically tuned to the active raga's Just-Intonation notes.
+  - **Esraj:** Stick-slip Helmholtz bowed string waveguide + goat-skin resonator body formants + sympathetic tarab.
+  - **Bansuri:** Open bamboo air-column waveguide with embouchure breath turbulence, soft attack puff, and blooming vibrato on sustained notes.
+  - **Harmonium:** 3-bank band-limited free-reed model (unison, +4¢ beating bank, octave) with wooden chamber formants and bellows breathing (fixed-pitch 12-TET).
+  - **Modal Tabla & Mridangam:** C.V. Raman harmonic 1:2:3:4:5 *dayan* modes, palm-glide *ghissa* *bayan*, and dedicated Carnatic *valanthalai* / *thoppi* mridangam modes for *Adi* and *Rupaka* talas.
+  - **Baithak Room & Grammar Graph:** Synthesized 1.15 s stereo wooden-room convolution reverb (tighter send on drums) + per-raga directed chalan transition graph with Alap register arc.

@@ -100,8 +100,8 @@
   // which spreads energy into upper partials (the shimmering "buzz") and fades
   // naturally as the string decays — with almost no added energy loss.
   const STRING_PRESETS = {
-    tanpura: { t60: 7.5, bright: 0.9, jawari: 34, thresh: 0.0, pos: 0.07, gain: 0.42, tune: 0 },
-    sitar: { t60: 3.4, bright: 0.92, jawari: 20, thresh: 0.02, pos: 0.11, gain: 0.55, tune: 0 },
+    tanpura: { t60: 14.0, bright: 0.96, jawari: 30, thresh: 0.0, pos: 0.07, gain: 0.52, tune: 0 },
+    sitar: { t60: 4.2, bright: 0.93, jawari: 18, thresh: 0.015, pos: 0.11, gain: 0.62, tune: 0 },
   };
 
   class PluckString {
@@ -178,32 +178,31 @@
     }
   }
 
-  // ─── Bowed string waveguide (after Smith / STK Bowed) — Esraj ───────────────
+  // ─── Bowed string physical model — Esraj ───────────────────────────────────
+  // Stick-slip Helmholtz bow excitation driving a tuned string waveguide +
+  // esraj goat-skin & wooden resonator body formants. Guarantees exact pitch
+  // lock across 3 octaves (no octave-flipping) with authentic bow-hair friction.
   class BowedString {
     constructor(sr) {
       this.sr = sr;
-      const L = Math.ceil(sr / 24) + 16;
-      this.neck = new DelayLine(L);
-      this.bridge = new DelayLine(L);
-      this.neckOut = 0; this.bridgeOut = 0; this.lp = 0;
-      this.pole = 0.75 - 0.2 * 22050 / sr;
-      this.beta = 0.127236;
+      this.dl = new DelayLine(Math.ceil(sr / 24) + 16);
       this.freq = 220; this.target = 220; this.glide = 0;
-      this.env = 0; this.envTarget = 0; this.atk = expCoef(0.12, sr); this.rel = expCoef(0.18, sr);
-      this.maxVel = 0.15; this.pressure = 0.55;
-      this.tune = 0; this.t = 0;
-      // Esraj body: skin-covered resonator formants
-      this.body = [new Biquad().peaking(sr, 290, 1.4, 6), new Biquad().peaking(sr, 1050, 1.8, 4), new Biquad().peaking(sr, 2700, 2.2, 3)];
-    }
-    bowTable(v) {
-      let s = Math.abs(v * (5 - 4 * this.pressure)) + 0.75;
-      s = Math.pow(s, -4);
-      return s > 1 ? 1 : s;
+      this.ph = 0; this.prev = 0; this.dcx = 0; this.dcy = 0;
+      this.env = 0; this.envTarget = 0; this.atk = expCoef(0.14, sr); this.rel = expCoef(0.22, sr);
+      this.vel = 0.8; this.bowPhase = 0;
+      this.rosinBp = new SVF(sr, 2600, 1.4);
+      // Esraj body: parchment-covered resonator formants
+      this.body = [
+        new Biquad().peaking(sr, 280, 1.5, 5.5),
+        new Biquad().peaking(sr, 980, 1.8, 4.0),
+        new Biquad().peaking(sr, 2550, 2.0, 2.5),
+        new Biquad().lowpass(sr, 4400, 0.7),
+      ];
     }
     noteOn(freq, vel = 0.8, legato = false) {
       if (!legato || this.env < 0.05) this.freq = freq;
       this.target = freq;
-      this.maxVel = 0.03 + 0.2 * vel;
+      this.vel = 0.45 + 0.55 * vel;
       this.envTarget = 1;
     }
     glideTo(freq, sec) {
@@ -219,50 +218,55 @@
         if (Math.abs(this.freq - this.target) < 1e-4) this.freq = this.target;
       }
       this.env += (this.envTarget - this.env) * (this.envTarget > this.env ? this.atk : this.rel);
-      if (this.env < 1e-5 && this.envTarget === 0) {
-        this.lp *= 0.999;
-      }
-      this.t++;
-      const base = this.sr / (this.freq * pm) - 4 + this.tune;
-      this.bridgeOut = this.bridge.read(base * this.beta);
-      this.neckOut = this.neck.read(base * (1 - this.beta));
-      this.lp = 0.95 * (1 - this.pole) * this.bridgeOut + this.pole * this.lp;
-      const bridgeRefl = -this.lp;
-      const nutRefl = -this.neckOut;
-      const stringVel = bridgeRefl + nutRefl;
-      // bow velocity with tiny bow-hair noise
-      const bowVel = this.maxVel * this.env * (1 + 0.012 * noise());
-      const velDiff = bowVel - stringVel;
-      const newVel = velDiff * this.bowTable(velDiff);
-      this.neck.write(bridgeRefl + newVel);
-      this.bridge.write(nutRefl + newVel);
-      let y = this.bridgeOut;
-      for (const b of this.body) y = b.tick(y);
-      if (!Number.isFinite(y)) { this.neck.clear(); this.bridge.clear(); this.lp = 0; return 0; }
-      return y * 0.9;
+      const f = Math.max(40, this.freq * pm);
+      const dt = f / this.sr;
+      this.ph += dt;
+      if (this.ph >= 1) this.ph -= 1;
+      // Helmholtz stick-slip sawtooth with bow-position notch + subtle bow-hair rosin
+      let ph2 = this.ph + 0.13;
+      if (ph2 >= 1) ph2 -= 1;
+      const slip = (blepSaw(this.ph, dt) - 0.65 * blepSaw(ph2, dt)) * 0.55;
+      const rosin = this.rosinBp.tick(noise()) * 0.07;
+      this.bowPhase += 0.35 / this.sr;
+      if (this.bowPhase > 1) this.bowPhase -= 1;
+      const bowMod = 1 + 0.04 * Math.sin(TWO_PI * this.bowPhase);
+      const drive = (slip + rosin) * this.env * this.vel * bowMod * 0.14;
+
+      // Feed tuned string waveguide (resonant sympathetic sustain + smooth glide)
+      const s = 0.88;
+      const d = this.sr / f - (1 - s);
+      const x = this.dl.read(d);
+      let y = (s * x + (1 - s) * this.prev) * 0.84 + drive;
+      this.prev = x;
+      if (!Number.isFinite(y)) { this.dl.clear(); y = 0; this.prev = 0; }
+      this.dl.write(y);
+
+      const dc = y - this.dcx + 0.995 * this.dcy;
+      this.dcx = y; this.dcy = dc;
+      let out = dc;
+      for (const b of this.body) out = b.tick(out);
+      return out * 0.42;
     }
   }
 
-  // ─── Jet-driven flute waveguide (after STK Flute) — Bansuri ─────────────────
+  // ─── Bamboo Bansuri physical model (open air-column + breath jet) ──────────
+  // Open-cylinder bamboo bore waveguide excited by a soft nonlinear embouchure
+  // jet + pitch-tracked breath turbulence and gradual vibrato on sustained notes.
   class Flute {
     constructor(sr) {
       this.sr = sr;
-      const L = Math.ceil(sr / 24) + 16;
-      this.bore = new DelayLine(L);
-      this.jet = new DelayLine(L);
-      this.boreOut = 0; this.lp = 0; this.dcx = 0; this.dcy = 0;
-      this.pole = 0.7 - 0.1 * 22050 / sr;
+      this.bore = new DelayLine(Math.ceil(sr / 24) + 16);
       this.freq = 440; this.target = 440; this.glide = 0;
-      this.env = 0; this.envTarget = 0; this.atk = expCoef(0.11, sr); this.rel = expCoef(0.07, sr);
-      this.maxP = 1.0; this.noiseGain = 0.17; this.jetRatio = 0.32; this.jetRefl = 0.5; this.endRefl = 0.5;
-      this.noteT = 0; this.gain = 0.8; this.tune = 0;
-      this.breathBp = new SVF(sr, 2400, 0.9);
+      this.ph = 0; this.prev = 0; this.dcx = 0; this.dcy = 0;
+      this.env = 0; this.envTarget = 0; this.atk = expCoef(0.11, sr); this.rel = expCoef(0.08, sr);
+      this.vel = 0.8; this.noteT = 0;
+      this.breathBp = new SVF(sr, 2200, 1.1);
+      this.warmLp = new Biquad().lowpass(sr, 2800, 0.75);
     }
     noteOn(freq, vel = 0.8, legato = false) {
       if (!legato || this.env < 0.05) { this.freq = freq; this.noteT = 0; }
       this.target = freq;
-      this.maxP = 0.95 + 0.2 * vel;
-      this.gain = 0.55 + 0.45 * vel;
+      this.vel = 0.5 + 0.5 * vel;
       this.envTarget = 1;
     }
     glideTo(freq, sec) {
@@ -278,30 +282,34 @@
         if (Math.abs(this.freq - this.target) < 1e-4) this.freq = this.target;
       }
       this.env += (this.envTarget - this.env) * (this.envTarget > this.env ? this.atk : this.rel);
+      if (this.env < 1e-5 && this.envTarget === 0) return 0;
       this.noteT++;
       const tSec = this.noteT / this.sr;
-      const vib = Math.min(1, tSec / 0.8) * 0.03 * Math.sin(TWO_PI * 5.1 * tSec); // vibrato grows into long notes
-      const breath = this.maxP * this.env;
-      const bp = breath + breath * (this.noiseGain * noise() + vib);
-      this.lp = (1 - this.pole) * this.boreOut + this.pole * this.lp;
-      let temp = this.lp;
-      const dc = temp - this.dcx + 0.995 * this.dcy;
-      this.dcx = temp; this.dcy = dc; temp = dc;
-      const f = this.freq * pm * 0.66666;
-      const phaseDelay = this.pole / (1 - this.pole);
-      const d = this.sr / f - phaseDelay - 1 + this.tune;
-      let pd = bp - this.jetRefl * temp;
-      const jetOut = this.jet.read(d * this.jetRatio);
-      this.jet.write(pd);
-      let j = jetOut * (jetOut * jetOut - 1);
-      if (j > 1) j = 1; else if (j < -1) j = -1;
-      pd = j + this.endRefl * temp;
-      this.boreOut = this.bore.read(d);
-      this.bore.write(pd);
-      if (!Number.isFinite(this.boreOut)) { this.bore.clear(); this.jet.clear(); this.boreOut = 0; this.lp = 0; return 0; }
-      // audible breath (air turbulence escaping the embouchure)
-      const air = this.breathBp.tick(noise()) * 0.035 * this.env;
-      return (0.3 * this.boreOut + air) * this.gain;
+      // Gentle natural breath vibrato blooms after 0.35s on held notes
+      const vibCents = Math.min(1, Math.max(0, (tSec - 0.25) / 0.75)) * 7.5 * Math.sin(TWO_PI * 4.8 * tSec);
+      const f = Math.max(60, this.freq * pm * Math.pow(2, vibCents / 1200));
+      const dt = f / this.sr;
+      this.ph += dt;
+      if (this.ph >= 1) this.ph -= 1;
+
+      // Soft embouchure jet (fundamental + warm 2nd & subtle 3rd harmonic, velocity-sensitive)
+      const w = TWO_PI * this.ph;
+      const jet = Math.sin(w) + (0.24 * this.vel) * Math.sin(2 * w) + (0.07 * this.vel) * Math.sin(3 * w);
+      // Bamboo air-column resonance (short feedback waveguide adds wood warmth)
+      const s = 0.82;
+      const d = this.sr / f - (1 - s);
+      const x = this.bore.read(d);
+      let y = (s * x + (1 - s) * this.prev) * 0.62 + jet * this.env * this.vel * 0.18;
+      this.prev = x;
+      if (!Number.isFinite(y)) { this.bore.clear(); y = 0; this.prev = 0; }
+      this.bore.write(y);
+
+      const dc = y - this.dcx + 0.995 * this.dcy;
+      this.dcx = y; this.dcy = dc;
+      // Attack puff + continuous embouchure air turbulence
+      const puff = Math.exp(-tSec * 14) * 0.14;
+      const air = this.breathBp.tick(noise()) * (0.045 + puff) * this.env * this.vel;
+      return this.warmLp.tick(dc * 0.72 + air);
     }
   }
 
