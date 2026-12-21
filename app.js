@@ -69,6 +69,7 @@
     unlinkTablaTempo: false,
     tablaBpm: 120,
     playing: true,
+    tabActive: true,
     audioAwake: false,
     audioReady: false,
     lastSemitone: 0,
@@ -325,7 +326,17 @@
   }
 
   // ─── Tone.js Classical Synthesis Engine ─────────────────────────────────────
+  function isRagaTabActive() {
+    if (window.RagaAudioBus && typeof window.RagaAudioBus.getActiveTab === "function") {
+      return window.RagaAudioBus.getActiveTab() === "raga";
+    }
+    return state.tabActive;
+  }
+
   async function resumeAudioContext() {
+    if (window.RagaAudioBus && typeof window.RagaAudioBus.ensureContext === "function") {
+      return window.RagaAudioBus.ensureContext();
+    }
     if (typeof Tone === "undefined") return false;
     try {
       const startP = Tone.start();
@@ -352,8 +363,10 @@
 
     ensureAudioPromise = (async () => {
       try {
-        const limiter = new Tone.Limiter(-2.5).toDestination();
-        masterGain = new Tone.Gain(state.playing ? 0.72 : 0).connect(limiter);
+        const ragaOut = window.RagaAudioBus && typeof window.RagaAudioBus.getBus === "function"
+          ? window.RagaAudioBus.getBus("raga")
+          : new Tone.Limiter(-2.5).toDestination();
+        masterGain = new Tone.Gain(state.playing ? 0.72 : 0).connect(ragaOut);
 
         // Warm stereo baithak convolution room (1.15s acoustic chamber; tighter send on drums)
         const rawCtx = Tone.context.rawContext;
@@ -467,7 +480,11 @@
         // 4. Load Pure Physical-Model AudioWorklet (Karplus-Strong Jawari Tanpura/Sitar, Tarab, Bowed Esraj, Bansuri, Reed Harmonium, Modal Tabla/Mridangam)
         if (Tone.context && typeof Tone.context.addAudioWorkletModule === "function") {
           try {
-            await Tone.context.addAudioWorkletModule("physical-models.js");
+            if (window.RagaAudioBus && typeof window.RagaAudioBus.ensureWorklet === "function") {
+              await window.RagaAudioBus.ensureWorklet("physical-models.js");
+            } else {
+              await Tone.context.addAudioWorkletModule("physical-models.js");
+            }
             pmTanpura = [0, 1, 2, 3].map(() => {
               const n = Tone.context.createAudioWorkletNode("orion-string", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
               n.port.postMessage({ type: "config", preset: "tanpura" });
@@ -1621,6 +1638,7 @@
   let justAwokeAt = 0;
 
   async function awakenAudioFromGesture() {
+    if (!isRagaTabActive()) return false;
     if (state.audioAwake && state.audioReady && typeof Tone !== "undefined" && Tone.context.state === "running") {
       return true;
     }
@@ -1628,11 +1646,12 @@
     awakenPromise = (async () => {
       try {
         const ok = await ensureAudio();
-        if (ok) {
+        if (ok && isRagaTabActive()) {
           justAwokeAt = performance.now();
           clearTimeout(soundFadeTimeout);
           state.playing = true;
           state.audioAwake = true;
+          if (window.RagaAudioBus) window.RagaAudioBus.setTabPlaying("raga", true);
           setVolumes();
           if (masterGain) safeRampParam(masterGain.gain, 0.72, 0.25);
           syncDrone();
@@ -1652,9 +1671,12 @@
     return performance.now() - justAwokeAt < 650;
   }
 
-  async function setPlaying(shouldPlay) {
+  async function setPlaying(shouldPlay, { suspendContext = true } = {}) {
     state.playing = shouldPlay;
     clearTimeout(soundFadeTimeout);
+    if (window.RagaAudioBus) {
+      window.RagaAudioBus.setTabPlaying("raga", Boolean(shouldPlay));
+    }
     if (shouldPlay && typeof Tone !== "undefined" && Tone.context && Tone.context.state !== "running") {
       await resumeAudioContext();
       state.audioAwake = Tone.context.state === "running";
@@ -1671,20 +1693,24 @@
       stopTanpura();
       stopRagaLoop();
       stopTablaSeq(true);
-      const waitSilenceThenSuspend = () => {
-        if (state.playing) return;
-        const remaining = masterGain ? masterGain.gain.value : 0;
-        if (remaining > 0.002) {
-          soundFadeTimeout = setTimeout(waitSilenceThenSuspend, 40);
-          return;
-        }
-        soundFadeTimeout = setTimeout(() => {
-          if (!state.playing && typeof Tone !== "undefined" && Tone.context && Tone.context.rawContext && Tone.context.rawContext.state === "running") {
-            Tone.context.rawContext.suspend().catch(() => {});
+      if (suspendContext) {
+        const waitSilenceThenSuspend = () => {
+          if (state.playing) return;
+          if (window.RagaAudioBus && window.RagaAudioBus.isAnyOtherTabPlaying("raga")) return;
+          const remaining = masterGain ? masterGain.gain.value : 0;
+          if (remaining > 0.002) {
+            soundFadeTimeout = setTimeout(waitSilenceThenSuspend, 40);
+            return;
           }
-        }, 180);
-      };
-      soundFadeTimeout = setTimeout(waitSilenceThenSuspend, 180);
+          soundFadeTimeout = setTimeout(() => {
+            if (window.RagaAudioBus && window.RagaAudioBus.isAnyOtherTabPlaying("raga")) return;
+            if (!state.playing && typeof Tone !== "undefined" && Tone.context && Tone.context.rawContext && Tone.context.rawContext.state === "running") {
+              Tone.context.rawContext.suspend().catch(() => {});
+            }
+          }, 180);
+        };
+        soundFadeTimeout = setTimeout(waitSilenceThenSuspend, 180);
+      }
     }
     renderAllUI();
   }
@@ -1713,16 +1739,17 @@
       await setPlaying(!state.playing);
     });
 
-    // Global first-gesture auto-awakening anywhere on the document (valid click/touchend/keydown only)
+    // Global first-gesture auto-awakening scoped strictly to #raga tab (valid click/touchend/keydown only)
     const oneTimeAwaken = async () => {
-      if (state.audioAwake && typeof Tone !== "undefined" && Tone.context.state === "running") {
+      if (!isRagaTabActive()) return;
+      if (state.audioAwake && state.audioReady && typeof Tone !== "undefined" && Tone.context.state === "running") {
         document.removeEventListener("click", oneTimeAwaken);
         document.removeEventListener("touchend", oneTimeAwaken);
         document.removeEventListener("keydown", oneTimeAwaken);
         return;
       }
       await awakenAudioFromGesture();
-      if (state.audioAwake && typeof Tone !== "undefined" && Tone.context.state === "running") {
+      if (state.audioAwake && state.audioReady && typeof Tone !== "undefined" && Tone.context.state === "running") {
         document.removeEventListener("click", oneTimeAwaken);
         document.removeEventListener("touchend", oneTimeAwaken);
         document.removeEventListener("keydown", oneTimeAwaken);
@@ -1881,12 +1908,24 @@
     returnToSamayAuto();
     requestAnimationFrame(syncTapestryFocal);
 
-    // Start visual synthesis motion immediately; awaken audio automatically if browser policy allows
-    syncDrone();
-    scheduleRagaPhraseLoop();
+    // Respect initial URL hash: defer Tab 1 visual/audio loops if another tab is targeted
+    const initHash = (location.hash || "").replace(/^#\/?/, "").toLowerCase();
+    const startingOnOtherTab = initHash.startsWith("classical") || initHash.startsWith("chants");
+    if (startingOnOtherTab) {
+      state.tabActive = false;
+      state.playing = false;
+      if (tapestry && typeof tapestry.setActive === "function") {
+        tapestry.setActive(false);
+      }
+      renderAllUI();
+    } else {
+      // Start visual synthesis motion immediately; awaken audio automatically if browser policy allows
+      syncDrone();
+      scheduleRagaPhraseLoop();
 
-    if (typeof Tone !== "undefined" && Tone.context && Tone.context.state === "running") {
-      await awakenAudioFromGesture();
+      if (typeof Tone !== "undefined" && Tone.context && Tone.context.state === "running") {
+        await awakenAudioFromGesture();
+      }
     }
 
     // Monitor local clock every 60s for automatic Prahar rollover in SAMAY AUTO mode
@@ -1904,6 +1943,26 @@
       }
     }, 30_000);
   }
+
+  // Expose Tab 1 lifecycle hooks for shell.js
+  window.RagaDroneApp = {
+    pause: (opts = {}) => setPlaying(false, { suspendContext: Boolean(opts.suspendContext) }),
+    resume: async () => {
+      if (!state.audioReady) return awakenAudioFromGesture();
+      return setPlaying(true);
+    },
+    isPlaying: () => Boolean(state.playing && state.audioAwake),
+    getContext: () => (typeof Tone !== "undefined" ? Tone.context : null),
+    setActive: (active) => {
+      state.tabActive = Boolean(active);
+      if (tapestry && typeof tapestry.setActive === "function") {
+        tapestry.setActive(state.tabActive);
+      }
+      if (state.tabActive) {
+        requestAnimationFrame(syncTapestryFocal);
+      }
+    },
+  };
 
   init();
 })();

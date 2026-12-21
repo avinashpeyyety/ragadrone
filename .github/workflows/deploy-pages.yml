@@ -7,10 +7,16 @@ on:
       - "docs/**"
       - "index.html"
       - "styles.css"
+      - "shell.css"
+      - "audio-bus.js"
+      - "shell.js"
       - "ragas.js"
       - "tapestry.js"
       - "app.js"
+      - "physical-models.js"
       - "MUSIC.md"
+      - "classical/**"
+      - "chants/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -33,9 +39,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Sync site into docs/
         run: |
-          cp index.html docs/index.html
-          for f in styles.css ragas.js tapestry.js app.js MUSIC.md; do
+          mkdir -p docs
+          for f in index.html styles.css shell.css audio-bus.js shell.js ragas.js tapestry.js app.js physical-models.js MUSIC.md; do
             if [ -f "$f" ]; then cp "$f" "docs/$f"; fi
+          done
+          for d in classical chants; do
+            if [ -d "$d" ]; then
+              rm -rf "docs/$d"
+              cp -R "$d" "docs/$d"
+            fi
           done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

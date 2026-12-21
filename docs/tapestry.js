@@ -511,9 +511,10 @@
 
     let rafId = null;
     let lastDrawNow = 0;
+    let isActive = true;
     function frame(now) {
       rafId = null;
-      if (document.hidden) return;
+      if (document.hidden || !isActive) return;
       if (lastDrawNow && now - lastDrawNow < MIN_FRAME_MS) {
         rafId = requestAnimationFrame(frame);
         return;
@@ -563,19 +564,32 @@
       rafId = requestAnimationFrame(frame);
     }
 
+    function setActive(active) {
+      isActive = Boolean(active);
+      if (!isActive) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else if (!document.hidden && rafId === null) {
+        lastDrawNow = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
           rafId = null;
         }
-      } else {
+      } else if (isActive) {
         lastDrawNow = 0;
         if (rafId === null) rafId = requestAnimationFrame(frame);
       }
     });
 
-    if (!document.hidden) {
+    if (!document.hidden && isActive) {
       rafId = requestAnimationFrame(frame);
     }
 
@@ -583,6 +597,7 @@
       setRaga,
       setPlaybackState,
       setFocalNormalized,
+      setActive,
       triggerSwara,
       triggerBeat,
       triggerDronePluck,
