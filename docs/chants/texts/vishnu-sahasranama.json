@@ -1,0 +1,290 @@
+{
+  "schema": "ragadrone-chant-v1",
+  "id": "vishnu-sahasranama",
+  "title": {
+    "deva": "श्रीविष्णुसहस्रनामस्तोत्रम्",
+    "iast": "Śrī Viṣṇu Sahasranāma Stotram",
+    "en": "Vishnu Sahasranama"
+  },
+  "group": "sahasranamas",
+  "groups": ["sahasranamas"],
+  "attributedTo": "Mahabharata (Anushasana Parva · Bhishma to Yudhishthira)",
+  "source": "Traditional Mahabharata text — Dhyanam, opening canonical shlokas & Phalashruti (public domain)",
+  "proofread": false,
+  "sections": [
+    {
+      "id": "dhyanam-1",
+      "kind": "dhyanam",
+      "n": 1,
+      "deva": [
+        "शुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम् ।",
+        "प्रसन्नवदनं ध्यायेत्सर्वविघ्नोपशान्तये ॥"
+      ],
+      "iast": [
+        "śuklāmbaradharaṃ viṣṇuṃ śaśivarṇaṃ caturbhujam ।",
+        "prasannavadanaṃ dhyāyet sarvavighnopaśāntaye ॥"
+      ],
+      "meaning": "We meditate upon the all-pervading Lord clad in white, moon-radiant, four-armed, and serene of countenance, for the quieting of all obstacles.",
+      "repeat": 1
+    },
+    {
+      "id": "dhyanam-2",
+      "kind": "dhyanam",
+      "n": 2,
+      "deva": [
+        "शान्ताकारं भुजगशयनं पद्मनाभं सुरेशं",
+        "विश्वाधारं गगनसदृशं मेघवर्णं शुभाङ्गम् ।",
+        "लक्ष्मीकान्तं कमलनयनं योगिभिर्ध्यानगम्यं",
+        "वन्दे विष्णुं भवभयहरं सर्वलोकैकनाथम् ॥"
+      ],
+      "iast": [
+        "śāntākāraṃ bhujagaśayanaṃ padmanābhaṃ sureśaṃ",
+        "viśvādhāraṃ gaganasadṛśaṃ meghavarṇaṃ śubhāṅgam ।",
+        "lakṣmīkāntaṃ kamalanayanaṃ yogibhir dhyānagamyam",
+        "vande viṣṇuṃ bhavabhayaharaṃ sarvalokaikanātham ॥"
+      ],
+      "meaning": "I bow to Vishnu of peaceful form, resting on Adishesha, lotus-naveled, support of the universe, vast as the sky, realized by yogis in stillness, who removes the fear of worldly existence.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-1",
+      "kind": "nama",
+      "n": 3,
+      "deva": [
+        "विश्वं विष्णुर्वषट्कारो भूतभव्यभवत्प्रभुः ।",
+        "भूतकृद्भूतभृद्भावो भूतात्मा भूतभावनः ॥ १ ॥"
+      ],
+      "iast": [
+        "viśvaṃ viṣṇur vaṣaṭkāro bhūtabhavyabhavatprabhuḥ ।",
+        "bhūtakṛd bhūtabhṛd bhāvo bhūtātmā bhūtabhāvanaḥ ॥ 1 ॥"
+      ],
+      "meaning": "He is the Universe itself, the All-Pervading, the sacred invocation, Lord of past, present, and future, Creator, Sustainer, pure Existence, the Indwelling Self, and Nurturer of all beings.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-2",
+      "kind": "nama",
+      "n": 4,
+      "deva": [
+        "पूतात्मा परमात्मा च मुक्तानां परमा गतिः ।",
+        "अव्ययः पुरुषः साक्षी क्षेत्रज्ञोऽक्षर एव च ॥ २ ॥"
+      ],
+      "iast": [
+        "pūtātmā paramātmā ca muktānāṃ paramā gatiḥ ।",
+        "avyayaḥ puruṣaḥ sākṣī kṣetrajño'kṣara eva ca ॥ 2 ॥"
+      ],
+      "meaning": "Pure Self, Supreme Self, ultimate refuge of the liberated, Imperishable, Cosmic Spirit, Silent Witness, Knower of the field, and Undecaying.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-3",
+      "kind": "nama",
+      "n": 5,
+      "deva": [
+        "योगो योगविदां नेता प्रधानपुरुषेश्वरः ।",
+        "नारसिंहवपुः श्रीमान्केशवः पुरुषोत्तमः ॥ ३ ॥"
+      ],
+      "iast": [
+        "yogo yogavidāṃ netā pradhānapuruṣeśvaraḥ ।",
+        "nārasiṃhavapuḥ śrīmān keśavaḥ puruṣottamaḥ ॥ 3 ॥"
+      ],
+      "meaning": "Union itself, Guide of those who know Yoga, Sovereign over nature and spirit, Narasimha-bodied, Radiant with grace, Keshava, and Supreme Person.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-4",
+      "kind": "nama",
+      "n": 6,
+      "deva": [
+        "सर्वः शर्वः शिवः स्थाणुर्भूतादिर्निधिरव्ययः ।",
+        "सम्भवो भावनो भर्ता प्रभवः प्रभुरीश्वरः ॥ ४ ॥"
+      ],
+      "iast": [
+        "sarvaḥ śarvaḥ śivaḥ sthāṇur bhūtādir nidhir avyayaḥ ।",
+        "sambhavo bhāvano bhartā prabhavaḥ prabhur īśvaraḥ ॥ 4 ॥"
+      ],
+      "meaning": "The All, Dissolver of sorrow, Auspicious, Steadfast Pillar, Origin of beings, Imperishable Treasure, Manifestor, Sustainer, Source, and Supreme Sovereign.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-5",
+      "kind": "nama",
+      "n": 7,
+      "deva": [
+        "स्वयम्भूः शम्भुरादित्यः पुष्कराक्षो महास्वनः ।",
+        "अनादिनिधनो धाता विधाता धातुरुत्तमः ॥ ५ ॥"
+      ],
+      "iast": [
+        "svayambhūḥ śambhur ādityaḥ puṣkarākṣo mahāsvanaḥ ।",
+        "anādinidhano dhātā vidhātā dhātur uttamaḥ ॥ 5 ॥"
+      ],
+      "meaning": "Self-existent, Bringer of peace, Radiant Sun, Lotus-eyed, Great Cosmic Sound, without beginning or end, Upheld and Upholder of all creation.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-6",
+      "kind": "nama",
+      "n": 8,
+      "deva": [
+        "अप्रमेयो हृषीकेशः पद्मनाभोऽमरप्रभुः ।",
+        "विश्वकर्मा मनुस्त्वष्टा स्थविष्ठः स्थविरो ध्रुवः ॥ ६ ॥"
+      ],
+      "iast": [
+        "aprameyo hṛṣīkeśaḥ padmanābho'maraprabhuḥ ।",
+        "viśvakarmā manus tvaṣṭā sthaviṣṭhaḥ sthaviro dhruvaḥ ॥ 6 ॥"
+      ],
+      "meaning": "Immeasurable, Master of the senses, Lotus-naveled, Lord of the immortals, Architect of the cosmos, Thinker, Ancient, and Unshakable.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-7",
+      "kind": "nama",
+      "n": 9,
+      "deva": [
+        "अग्राह्यः शाश्वतः कृष्णो लोहिताक्षः प्रतर्दनः ।",
+        "प्रभूतस्त्रिककुब्धाम पवित्रं मङ्गलं परम् ॥ ७ ॥"
+      ],
+      "iast": [
+        "agrāhyaḥ śāśvataḥ kṛṣṇo lohitākṣaḥ pratardanaḥ ।",
+        "prabhūtas trikakubdhāma pavitraṃ maṅgalaṃ param ॥ 7 ॥"
+      ],
+      "meaning": "Beyond grasp of the senses, Eternal, Krishna of dark splendor, Support of the three realms, Purifier, and Highest Auspiciousness.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-8",
+      "kind": "nama",
+      "n": 10,
+      "deva": [
+        "ईशानः प्राणदः प्राणो ज्येष्ठः श्रेष्ठः प्रजापतिः ।",
+        "हिरण्यगर्भो भूगर्भो माधवो मधुसूदनः ॥ ८ ॥"
+      ],
+      "iast": [
+        "īśānaḥ prāṇadaḥ prāṇo jyeṣṭhaḥ śreṣṭhaḥ prajāpatiḥ ।",
+        "hiraṇyagarbho bhūgarbho mādhavo madhusūdanaḥ ॥ 8 ॥"
+      ],
+      "meaning": "Controller of all, Giver of life-breath, Life itself, Eldest and Foremost, Lord of creatures, Golden Womb of creation, Madhava, and Vanquisher of Madhu.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-9",
+      "kind": "nama",
+      "n": 11,
+      "deva": [
+        "ईश्वरो विक्रमी धन्वी मेधावी विक्रमः क्रमः ।",
+        "अनुत्तमो दुराधर्षः कृतज्ञः कृतिरात्मवान् ॥ ९ ॥"
+      ],
+      "iast": [
+        "īśvaro vikramī dhanvī medhāvī vikramaḥ kramaḥ ।",
+        "anuttamo durādharṣaḥ kṛtajñaḥ kṛtir ātmavān ॥ 9 ॥"
+      ],
+      "meaning": "Almighty, Valorous, Wielder of the bow, All-wise, Cosmic Order, Unsurpassed, Unconquerable, Mindful of every sincere offering, and Self-established.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-10",
+      "kind": "nama",
+      "n": 12,
+      "deva": [
+        "सुरेशः शरणं शर्म विश्वरेताः प्रजाभवः ।",
+        "अहः संवत्सरो व्यालः प्रत्ययः सर्वदर्शनः ॥ १० ॥"
+      ],
+      "iast": [
+        "sureśaḥ śaraṇaṃ śarma viśvaretāḥ prajābhavaḥ ।",
+        "ahaḥ saṃvatsaro vyālaḥ pratyayaḥ sarvadarśanaḥ ॥ 10 ॥"
+      ],
+      "meaning": "Lord of celestials, Sure Refuge, Bliss, Seed of the universe, Luminous Day, Wheel of Time, Direct Knowing, and All-seeing.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-11",
+      "kind": "nama",
+      "n": 13,
+      "deva": [
+        "अजः सर्वेश्वरः सिद्धः सिद्धिः सर्वादिरच्युतः ।",
+        "वृषाकपिरमेयात्मा सर्वयोगविनिःसृतः ॥ ११ ॥"
+      ],
+      "iast": [
+        "ajaḥ sarveśvaraḥ siddhaḥ siddhiḥ sarvādir acyutaḥ ।",
+        "vṛṣākapir ameyātmā sarvayogaviniḥsṛtaḥ ॥ 11 ॥"
+      ],
+      "meaning": "Unborn, Lord of all, Accomplished and Accomplishment itself, Beginning of all, Unfailing Achyuta, Boundless Self, free from every tie.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-12",
+      "kind": "nama",
+      "n": 14,
+      "deva": [
+        "वसुर्वसुमनाः सत्यः समात्मा सम्मितः समः ।",
+        "अमोघः पुण्डरीकाक्षो वृषकर्मा वृषाकृतिः ॥ १२ ॥"
+      ],
+      "iast": [
+        "vasur vasumanāḥ satyaḥ samātmā sammitaḥ samaḥ ।",
+        "amoghaḥ puṇḍarīkākṣo vṛṣakarmā vṛṣākṛtiḥ ॥ 12 ॥"
+      ],
+      "meaning": "Indweller in all, Noble-minded, Truth, Equal-visioned, Unfailing in grace, Lotus-eyed, Whose every action upholds Dharma.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-13",
+      "kind": "nama",
+      "n": 15,
+      "deva": [
+        "रुद्रो बहुशिरा बभ्रुर्विश्वयोनिः शुचिश्रवाः ।",
+        "अमृतः शाश्वतः स्थाणुर्वरारोहो महातपाः ॥ १३ ॥"
+      ],
+      "iast": [
+        "rudro bahuśirā babhrur viśvayoniḥ śuciśravāḥ ।",
+        "amṛtaḥ śāśvataḥ sthāṇur varāroho mahātapāḥ ॥ 13 ॥"
+      ],
+      "meaning": "Fierce remover of sorrow, Many-headed, Supporter of the worlds, Source of the cosmos, Pure in renown, Immortal, Steadfast, and Supreme Ascetic.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-14",
+      "kind": "nama",
+      "n": 16,
+      "deva": [
+        "सर्वगः सर्वविद्भानुर्विष्वक्सेनो जनार्दनः ।",
+        "वेदो वेदविदव्यङ्गो वेदाङ्गो वेदवित्कविः ॥ १४ ॥"
+      ],
+      "iast": [
+        "sarvagaḥ sarvavid bhānur viṣvakseno janārdanaḥ ।",
+        "vedo vedavid avyaṅgo vedāṅgo vedavit kaviḥ ॥ 14 ॥"
+      ],
+      "meaning": "Omnipresent, All-knowing, Radiant Sun, Protector in all directions, Janardana, the Veda itself, Knower of Veda, Complete, and Supreme Seer.",
+      "repeat": 1
+    },
+    {
+      "id": "phala-1",
+      "kind": "phalashruti",
+      "n": 17,
+      "deva": [
+        "इतीदं कीर्तनीयस्य केशवस्य महात्मनः ।",
+        "नाम्नां सहस्रं दिव्यानामशेषेण प्रकीर्तितम् ॥"
+      ],
+      "iast": [
+        "itīdaṃ kīrtanīyasya keśavasya mahātmanaḥ ।",
+        "nāmnāṃ sahasraṃ divyānām aśeṣeṇa prakīrtitam ॥"
+      ],
+      "meaning": "Thus are celebrated the divine Thousand Names of the great-souled Keshava, worthy of constant praise.",
+      "repeat": 1
+    },
+    {
+      "id": "phala-2",
+      "kind": "phalashruti",
+      "n": 18,
+      "deva": [
+        "श्रीराम राम रामेति रमे रामे मनोरमे ।",
+        "सहस्रनाम तत्तुल्यं रामनाम वरानने ॥"
+      ],
+      "iast": [
+        "śrīrāma rāma rāmeti rame rāme manorame ।",
+        "sahasranāma tattulyaṃ rāmanāma varānane ॥"
+      ],
+      "meaning": "Shiva tells Parvati: Delighting in the serene name of Sri Rama is equal in grace to reciting the entire Thousand Names of Vishnu.",
+      "repeat": 1
+    }
+  ]
+}

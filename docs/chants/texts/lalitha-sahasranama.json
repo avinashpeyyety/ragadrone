@@ -1,0 +1,288 @@
+{
+  "schema": "ragadrone-chant-v1",
+  "id": "lalitha-sahasranama",
+  "title": {
+    "deva": "श्रीललितासहस्रनामस्तोत्रम्",
+    "iast": "Śrī Lalitā Sahasranāma Stotram",
+    "en": "Lalitha Sahasranama"
+  },
+  "group": "sahasranamas",
+  "groups": ["sahasranamas", "puranic-devi"],
+  "attributedTo": "Brahmanda Purana (Vagdevatas · Hayagriva to Agastya)",
+  "source": "Traditional Brahmanda Purana text — Dhyanam, opening canonical namavali shlokas & Phalashruti (public domain)",
+  "proofread": false,
+  "sections": [
+    {
+      "id": "dhyanam-1",
+      "kind": "dhyanam",
+      "n": 1,
+      "deva": [
+        "सिन्दूरारुणविग्रहां त्रिनयनां माणिक्यमौलिस्फुरत्",
+        "तारानायकशेखरां स्मितमुखीमापीनवक्षोरुहाम् ।",
+        "पाणिभ्यामलिपूर्णरत्नचषकं रक्तोत्पलं बिभ्रतीं",
+        "सौम्यां रत्नघटस्थरक्तचरणां ध्यायेत्परामम्बिकाम् ॥"
+      ],
+      "iast": [
+        "sindūrāruṇavigrahāṃ trinayanāṃ māṇikyamaulisphurat",
+        "tārānāyakaśekharāṃ smitamukhīm āpīnavakṣoruhām ।",
+        "pāṇibhyām alipūrṇaratnacaṣakaṃ raktotpalaṃ bibhratīṃ",
+        "saumyāṃ ratnaghaṭastharakta-caraṇāṃ dhyāyet parām ambikām ॥"
+      ],
+      "meaning": "We meditate on the Supreme Mother, luminous as dawn vermilion, three-eyed, crowned with rubies and the crescent moon, gently smiling, serene and radiant with compassion.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-1",
+      "kind": "nama",
+      "n": 2,
+      "deva": [
+        "श्रीमाता श्रीमहाराज्ञी श्रीमत्सिंहासनेश्वरी ।",
+        "चिदग्निकुण्डसम्भूता देवकार्यसमुद्यता ॥ १ ॥"
+      ],
+      "iast": [
+        "śrīmātā śrīmahārājñī śrīmatsiṃhāsaneśvarī ।",
+        "cidagnikuṇḍasambhūtā devakāryasamudyatā ॥ 1 ॥"
+      ],
+      "meaning": "Auspicious Mother, Supreme Empress, Sovereign of the lion throne, arisen from the fire-altar of pure consciousness to fulfill the cosmic purpose.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-2",
+      "kind": "nama",
+      "n": 3,
+      "deva": [
+        "उद्यद्भानुसहस्राभा चतुर्बाहुसमन्विता ।",
+        "रागस्वरूपपाशाढ्या क्रोधाकाराङ्कुशोज्ज्वला ॥ २ ॥"
+      ],
+      "iast": [
+        "udyadbhānusahasrābhā caturbāhusamanvitā ।",
+        "rāgasvarūpapāśāḍhyā krodhākārāṅkuśojjvalā ॥ 2 ॥"
+      ],
+      "meaning": "Shining like a thousand rising suns, four-armed, holding the noose of loving attraction and the gleaming goad of disciplined discernment.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-3",
+      "kind": "nama",
+      "n": 4,
+      "deva": [
+        "मनोरूपेक्षुकोदण्डा पञ्चतन्मात्रसायका ।",
+        "निजारुणप्रभापूरमज्जद्ब्रह्माण्डमण्डला ॥ ३ ॥"
+      ],
+      "iast": [
+        "manorūpekṣukodaṇḍā pañcatanmātrasāyakā ।",
+        "nijāruṇaprabhāpūramajjadbrahmāṇḍamaṇḍalā ॥ 3 ॥"
+      ],
+      "meaning": "Wielding the sugarcane bow of the mind and the five subtle arrows of perception, immersing the entire cosmos in her rosy dawn radiance.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-4",
+      "kind": "nama",
+      "n": 5,
+      "deva": [
+        "चम्पकाशोकपुन्नागसौगन्धिकलसत्कचा ।",
+        "कुरुविन्दमणिश्रेणीकनत्कोटीरमण्डिता ॥ ४ ॥"
+      ],
+      "iast": [
+        "campakāśokapunnāgasaugandhikalasatkacā ।",
+        "kuruvindamaṇiśreṇīkanatkoṭīramaṇḍitā ॥ 4 ॥"
+      ],
+      "meaning": "Her tresses fragrant with champaka, ashoka, punnaga, and lotus blossoms, adorned with a crown gleaming with rows of rubies.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-5",
+      "kind": "nama",
+      "n": 6,
+      "deva": [
+        "अष्टमीचन्द्रविभ्राजदलिकस्थलशोभिता ।",
+        "मुखचन्द्रकलङ्काभमृगनाभिविशेषका ॥ ५ ॥"
+      ],
+      "iast": [
+        "aṣṭamīcandravibhrājadalikasthalaśobhitā ।",
+        "mukhacandrakalaṅkābhamṛganābhiviśeṣakā ॥ 5 ॥"
+      ],
+      "meaning": "Her forehead curved like the luminous eighth-day crescent moon, graced with a fragrant tilaka mark upon her moon-bright face.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-6",
+      "kind": "nama",
+      "n": 7,
+      "deva": [
+        "वदनस्मरमाङ्गल्यगृहतोरणचिल्लिका ।",
+        "वक्त्रलक्ष्मीपरीवाहचलन्मीनाभलोचना ॥ ६ ॥"
+      ],
+      "iast": [
+        "vadanasmaramāṅgalyagṛhatoraṇacillikā ।",
+        "vaktralakṣmīparīvāhcalanmīnābhalocanā ॥ 6 ॥"
+      ],
+      "meaning": "Her eyebrows arched like auspicious gateways of beauty, her eyes moving gently like swift silver fish in the stream of her radiant grace.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-7",
+      "kind": "nama",
+      "n": 8,
+      "deva": [
+        "नवचम्पकपुष्पाभनासादण्डविराजिता ।",
+        "ताराकान्तितिरस्कारिनासाभरणभासुरा ॥ ७ ॥"
+      ],
+      "iast": [
+        "navacampakapuṣpābhanāsādaṇḍavirājitā ।",
+        "tārākāntitiraskārināsābharaṇabhāsurā ॥ 7 ॥"
+      ],
+      "meaning": "Graced with a delicate nose like a fresh champaka bud, wearing a jewel whose brilliance outshines the stars.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-8",
+      "kind": "nama",
+      "n": 9,
+      "deva": [
+        "कदम्बमञ्जरीक्लृप्तकर्णपूरमनोहरा ।",
+        "ताटङ्कयुगलीभूततपनोडुपमण्डला ॥ ८ ॥"
+      ],
+      "iast": [
+        "kadambamañjarīklṛptakarṇapūramanoharā ।",
+        "tāṭaṅkayugalībhūtatapanoḍupamaṇḍalā ॥ 8 ॥"
+      ],
+      "meaning": "Enchanting with kadamba clusters behind her ears, wearing the sun and the moon themselves as her twin earrings.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-9",
+      "kind": "nama",
+      "n": 10,
+      "deva": [
+        "पद्मरागशिलादर्शपरिभाविकपोलभूः ।",
+        "नवविद्रुमबिम्बश्रीन्यक्कारिरदनच्छदा ॥ ९ ॥"
+      ],
+      "iast": [
+        "padmarāgaśilādarśaparibhāvikapolabhūḥ ।",
+        "navavidrumabimbaśrīnyakkāriradanacchadā ॥ 9 ॥"
+      ],
+      "meaning": "Her cheeks more luminous than polished ruby mirrors, her smile radiant as fresh coral and crimson bimba fruit.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-10",
+      "kind": "nama",
+      "n": 11,
+      "deva": [
+        "शुद्धविद्याङ्कुराकारद्विजपङ्क्तिद्वयोज्ज्वला ।",
+        "कर्पूरवीटिकामोदसमाकर्षद्दिगन्तरा ॥ १० ॥"
+      ],
+      "iast": [
+        "śuddhavidyāṅkurākāradvijapaṅktidvayojjvalā ।",
+        "karpūravīṭikāmodasamākarṣaddigantarā ॥ 10 ॥"
+      ],
+      "meaning": "Her smile bright as the unfolding sprouts of pure wisdom, her camphor-scented presence drawing every direction of space into harmony.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-11",
+      "kind": "nama",
+      "n": 12,
+      "deva": [
+        "निजसल्लापमाधुर्यविनिर्भर्त्सितकच्छपी ।",
+        "मन्दस्मितप्रभापूरमज्जत्कामेशमानसा ॥ ११ ॥"
+      ],
+      "iast": [
+        "nijasallāpamādhuryavinirbhartsitakacchapī ।",
+        "mandasmitaprabhāpūramajjatkāmeśamānasā ॥ 11 ॥"
+      ],
+      "meaning": "The sweetness of her gentle speech surpasses even Saraswati's veena, and her serene smile fills the heart of Kameshwara with bliss.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-12",
+      "kind": "nama",
+      "n": 13,
+      "deva": [
+        "अनाकलितसादृश्यचिबुकश्रीविराजिता ।",
+        "कामेशबद्धमाङ्गल्यसूत्रशोभितकन्धरा ॥ १२ ॥"
+      ],
+      "iast": [
+        "anākalitasādṛśyacibukaśrīvirājitā ।",
+        "kāmeśabaddhamāṅgalyasūtraśobhitakandharā ॥ 12 ॥"
+      ],
+      "meaning": "Of incomparable grace, wearing around her neck the auspicious thread of eternal union with Kameshwara.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-13",
+      "kind": "nama",
+      "n": 14,
+      "deva": [
+        "कनकाङ्गदकेयूरकमनीयभुजान्विता ।",
+        "रत्नग्रैवेयचिन्ताकलोलमुक्ताफलान्विता ॥ १३ ॥"
+      ],
+      "iast": [
+        "kanakāṅgadakeyūrakamanīyabhujānvitā ।",
+        "ratnagraiveyacintākalolamuktāphalānvitā ॥ 13 ॥"
+      ],
+      "meaning": "Her graceful arms adorned with golden armlets, her jeweled collar swaying with luminous pearls.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-14",
+      "kind": "nama",
+      "n": 15,
+      "deva": [
+        "मूलाधारैकनिलया ब्रह्मग्रन्थिविभेदिनी ।",
+        "मणिपूरान्तरुदिता विष्णुग्रन्थिविभेदिनी ॥"
+      ],
+      "iast": [
+        "mūlādhāraikanilayā brahmagranthivibhedinī ।",
+        "maṇipūrāntaruditā viṣṇugranthivibhedinī ॥"
+      ],
+      "meaning": "Dwelling at the Muladhara root and piercing the knot of Brahma, rising through Manipura and untying the knot of Vishnu.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-15",
+      "kind": "nama",
+      "n": 16,
+      "deva": [
+        "आज्ञाचक्रान्तरालस्था रुद्रग्रन्थिविभेदिनी ।",
+        "सहस्राराम्बुजारूढा सुधासाराभिवर्षिणी ॥"
+      ],
+      "iast": [
+        "ājñācakrāntarālasthā rudragranthivibhedinī ।",
+        "sahasrārāmbujārūḍhā sudhāsārābhivarṣiṇī ॥"
+      ],
+      "meaning": "Abiding in the Ajna center, dissolving the knot of Rudra, ascending to the thousand-petaled lotus and showering nectar of awareness.",
+      "repeat": 1
+    },
+    {
+      "id": "nama-16",
+      "kind": "nama",
+      "n": 17,
+      "deva": [
+        "शिवशक्त्यैक्यरूपिणी ललिताम्बिका ॥"
+      ],
+      "iast": [
+        "śivaśaktyaikyarūpiṇī lalitāmbikā ॥"
+      ],
+      "meaning": "The indivisible union of Shiva and Shakti—the beloved Mother Lalitambika.",
+      "repeat": 1
+    },
+    {
+      "id": "phala-1",
+      "kind": "phalashruti",
+      "n": 18,
+      "deva": [
+        "इति श्रीब्रह्माण्डपुराणे उत्तरखण्डे श्रीहयग्रीवागस्त्यसंवादे",
+        "श्रीललितासहस्रनामस्तोत्रकथनं सम्पूर्णम् ॥"
+      ],
+      "iast": [
+        "iti śrībrahmāṇḍapurāṇe uttarakhaṇḍe śrīhayagrīvāgastyasaṃvāde",
+        "śrīlalitāsahasranāmastotrakathanaṃ sampūrṇam ॥"
+      ],
+      "meaning": "Thus concludes the sacred dialogue of Hayagriva and Agastya in the Brahmanda Purana celebrating the Thousand Names of Sri Lalita.",
+      "repeat": 1
+    }
+  ]
+}

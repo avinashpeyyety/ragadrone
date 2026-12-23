@@ -1,0 +1,44 @@
+{
+  "schema": "ragadrone-chant-v1",
+  "id": "maha-mrityunjaya",
+  "title": {
+    "deva": "महामृत्युञ्जय मन्त्रः",
+    "iast": "Mahāmṛtyuñjaya Mantraḥ",
+    "en": "Maha Mrityunjaya Mantra"
+  },
+  "group": "vedic",
+  "groups": ["vedic", "markandeya"],
+  "attributedTo": "Rishi Vasishtha · Tradition of Sage Markandeya (Rigveda 7.59.12)",
+  "source": "Rigveda Mandala 7, Sukta 59, Mantra 12 (public-domain Vedic text; stored once and cross-listed under Vedic and Markandeya)",
+  "proofread": false,
+  "sections": [
+    {
+      "id": "m1",
+      "kind": "verse",
+      "n": 1,
+      "deva": [
+        "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् ।",
+        "उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् ॥"
+      ],
+      "iast": [
+        "oṃ tryambakaṃ yajāmahe sugandhiṃ puṣṭivardhanam ।",
+        "urvārukam iva bandhanān mṛtyor mukṣīya mā'mṛtāt ॥"
+      ],
+      "meaning": "We revere the three-eyed Lord who is fragrant and nourishes all life. As a ripe gourd releases effortlessly from its stem, may we be freed from mortality, never parted from immortality.",
+      "repeat": 3
+    },
+    {
+      "id": "shanti",
+      "kind": "shanti",
+      "n": 2,
+      "deva": [
+        "ॐ शान्तिः शान्तिः शान्तिः ॥"
+      ],
+      "iast": [
+        "oṃ śāntiḥ śāntiḥ śāntiḥ ॥"
+      ],
+      "meaning": "May peace pervade body, mind, and cosmos.",
+      "repeat": 1
+    }
+  ]
+}

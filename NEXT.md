@@ -12,14 +12,16 @@
 
 ## Later
 
-- [ ] Epic 3 — Sacred Chants & Sahasranamas tab: Vedic, Puranic, Adi Shankaracharya, Markandeya, Vishnu Sahasranama, Lalitha Sahasranama in the "Enigmatic Scrolls" aesthetic
-- [ ] Epic 4 — Orion voice rendering for chants: offline xAI TTS `voice_id: "orion"` batch render (Radio Orion stack) + verse-timestamped manifest + Sanskrit language listening test
-- [ ] Epic 2 — Western Classical synthesizer tab: Bach, Mozart, etc., pure browser synthesis, public-domain repertoire
+- [ ] Epic 4 (P3) — Orion voice rendering for chants: offline xAI TTS `voice_id: "orion"` batch render (Radio Orion stack) + verse-timestamped manifest + Sanskrit `hi` vs `sa` language listening test
+- [ ] Epic 3B (P4) — Chants audio playback, ±150 ms verse sync, auto-unroll/manual scroll override, Media Session, optional live tanpura bed
 - [ ] Epic 5 — Lightweight shruti fine-tune UI (cents offset per swara) without breaking default 12-TET Sa
 - [ ] Epic 5 — Export short practice loop as WAV (offline render)
 - [ ] Epic 5 — Mobile layout polish for phone practice (all tabs)
 
 ## Done
+
+- [x] Epic 3A (P2) — Sacred Chants & Sahasranamas "Enigmatic Scrolls" tab UI, atmospheric `scroll-canvas.js`, 10 launch-set texts (`proofread: false`), and `tools/validate-chants.mjs` (implemented & verified locally 2026-12-22, uncommitted)
+- [x] Epic 2 (P5) — Western Classical synthesizer tab: isolated `classical-models.js` AudioWorklet, dedicated lookahead scheduler (zero `Tone.Transport` usage), 9 Bach & Mozart starter scores, manuscript piano-roll canvas, and `tools/validate-scores.mjs` (implemented & verified locally 2026-12-22, uncommitted)
 
 - [x] Landing “What this is / isn’t” blurb listing the known musical limits from MUSIC.md §9 (2026-11-12)
 - [x] Live site: Sa–Pa drone, scale-locked loops, tabla taals (Teentaal / Ektaal / Jhaptal)

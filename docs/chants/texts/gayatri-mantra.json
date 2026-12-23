@@ -1,0 +1,35 @@
+{
+  "schema": "ragadrone-chant-v1",
+  "id": "gayatri-mantra",
+  "title": {
+    "deva": "गायत्री महामन्त्रः",
+    "iast": "Gāyatrī Mahāmantraḥ",
+    "en": "Gayatri Mantra"
+  },
+  "group": "vedic",
+  "groups": ["vedic"],
+  "attributedTo": "Rishi Vishwamitra (Rigveda 3.62.10)",
+  "source": "Rigveda Mandala 3, Sukta 62, Mantra 10 (traditional public-domain Vedic text)",
+  "proofread": false,
+  "sections": [
+    {
+      "id": "m1",
+      "kind": "verse",
+      "n": 1,
+      "deva": [
+        "ॐ भूर्भुवः स्वः",
+        "तत्सवितुर्वरेण्यं",
+        "भर्गो देवस्य धीमहि",
+        "धियो यो नः प्रचोदयात् ॥"
+      ],
+      "iast": [
+        "oṃ bhūr bhuvaḥ svaḥ",
+        "tat savitur vareṇyaṃ",
+        "bhargo devasya dhīmahi",
+        "dhiyo yo naḥ pracodayāt ॥"
+      ],
+      "meaning": "Through earth, atmosphere, and heaven, we contemplate the supreme radiance of the solar creator Savitr; may that light awaken and guide our understanding.",
+      "repeat": 3
+    }
+  ]
+}

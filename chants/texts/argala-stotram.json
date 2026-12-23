@@ -1,0 +1,200 @@
+{
+  "schema": "ragadrone-chant-v1",
+  "id": "argala-stotram",
+  "title": {
+    "deva": "अर्गलास्तोत्रम्",
+    "iast": "Argalā Stotram",
+    "en": "Argala Stotram"
+  },
+  "group": "puranic-devi",
+  "groups": ["puranic-devi", "markandeya"],
+  "attributedTo": "Sage Markandeya (Devi Mahatmyam Anga · Markandeya Purana)",
+  "source": "Traditional Devi Mahatmyam Anga stotra (public domain)",
+  "proofread": false,
+  "sections": [
+    {
+      "id": "v1",
+      "kind": "dhyanam",
+      "n": 1,
+      "deva": [
+        "ॐ नमश्चण्डिकायै ॥",
+        "मार्कण्डेय उवाच —",
+        "जयन्ती मङ्गला काली भद्रकाली कपालिनी ।",
+        "दुर्गा क्षमा शिवा धात्री स्वाहा स्वधा नमोऽस्तु ते ॥ १ ॥"
+      ],
+      "iast": [
+        "oṃ namaś caṇḍikāyai ॥",
+        "mārkaṇḍeya uvāca —",
+        "jayantī maṅgalā kālī bhadrakālī kapālinī ।",
+        "durgā kṣamā śivā dhātrī svāhā svadhā namo'stu te ॥ 1 ॥"
+      ],
+      "meaning": "Salutations to Chandika. Sage Markandeya said: Reverence to you as the Victorious, Auspicious, Kali, Bhadrakali, Kapalini, Durga, Forbearance, Shiva, Sustainer, and sacred offerings Svaha and Svadha.",
+      "repeat": 1
+    },
+    {
+      "id": "v2",
+      "kind": "verse",
+      "n": 2,
+      "deva": [
+        "जय त्वं देवि चामुण्डे जय भूतार्तिहारिणि ।",
+        "जय सर्वगते देवि कालरात्रि नमोऽस्तु ते ॥ २ ॥"
+      ],
+      "iast": [
+        "jaya tvaṃ devi cāmuṇḍe jaya bhūtārtihāriṇi ।",
+        "jaya sarvagate devi kālarātri namo'stu te ॥ 2 ॥"
+      ],
+      "meaning": "Victory to you, Goddess Chamunda, remover of the suffering of all beings; victory to the all-pervading Goddess Kalaratri.",
+      "repeat": 1
+    },
+    {
+      "id": "v3",
+      "kind": "verse",
+      "n": 3,
+      "deva": [
+        "मधुकैटभविद्रावि विधातृवरदे नमः ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ ३ ॥"
+      ],
+      "iast": [
+        "madhukaiṭabhavidrāvi vidhātṛvarade namaḥ ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 3 ॥"
+      ],
+      "meaning": "Salutations to you who vanquished Madhu and Kaitabha and blessed Brahma; grant us spiritual grace, victory, honor, and mastery over inner adversaries.",
+      "repeat": 1
+    },
+    {
+      "id": "v4",
+      "kind": "verse",
+      "n": 4,
+      "deva": [
+        "महिषासुरनिर्णाशि भक्तानां सुखदे नमः ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ ४ ॥"
+      ],
+      "iast": [
+        "mahiṣāsuranirṇāśi bhaktānāṃ sukhade namaḥ ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 4 ॥"
+      ],
+      "meaning": "Salutations to the destroyer of Mahishasura and giver of joy to devotees; grant grace, victory, honor, and triumph over obstacles.",
+      "repeat": 1
+    },
+    {
+      "id": "v5",
+      "kind": "verse",
+      "n": 5,
+      "deva": [
+        "रक्तबीजवधे देवि चण्डमुण्डविनाशिनि ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ ५ ॥"
+      ],
+      "iast": [
+        "raktabījavadhe devi caṇḍamuṇḍavināśini ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 5 ॥"
+      ],
+      "meaning": "O Goddess who overcame Raktabija and dissolved Chanda and Munda, grant us grace, victory, honor, and freedom from inner foes.",
+      "repeat": 1
+    },
+    {
+      "id": "v6",
+      "kind": "verse",
+      "n": 6,
+      "deva": [
+        "शुम्भस्यैव निशुम्भस्य धूम्राक्षस्य च मर्दिनि ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ ६ ॥"
+      ],
+      "iast": [
+        "śumbhasyaiva niśumbhasya dhūmrākṣasya ca mardini ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 6 ॥"
+      ],
+      "meaning": "O vanquisher of Shumbha, Nishumbha, and Dhumraksha, bestow grace, victory, honor, and dispel all negativity.",
+      "repeat": 1
+    },
+    {
+      "id": "v7",
+      "kind": "verse",
+      "n": 7,
+      "deva": [
+        "वन्दिताङ्घ्रियुगे देवि सर्वसौभाग्यदायिनि ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ ७ ॥"
+      ],
+      "iast": [
+        "vanditāṅghriyuge devi sarvasaubhāgyadāyini ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 7 ॥"
+      ],
+      "meaning": "O Goddess whose lotus feet are revered and who bestows every good fortune, grant grace, victory, honor, and remove our afflictions.",
+      "repeat": 1
+    },
+    {
+      "id": "v8",
+      "kind": "verse",
+      "n": 8,
+      "deva": [
+        "अचिन्त्यरूपचरिते सर्वशत्रुविनाशिनि ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ ८ ॥"
+      ],
+      "iast": [
+        "acintyarūpacarite sarvaśatruvināśini ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 8 ॥"
+      ],
+      "meaning": "O Mother of inconceivable form and deeds, remover of all hostility, grant grace, victory, honor, and inner stillness.",
+      "repeat": 1
+    },
+    {
+      "id": "v9",
+      "kind": "verse",
+      "n": 9,
+      "deva": [
+        "नतेभ्यः सर्वदा भक्त्या चण्डिके दुरितापहे ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ ९ ॥"
+      ],
+      "iast": [
+        "natebhyaḥ sarvadā bhaktyā caṇḍike duritāpahe ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 9 ॥"
+      ],
+      "meaning": "O Chandika who lifts sorrow from those who bow in steady devotion, grant grace, victory, honor, and release from bondage.",
+      "repeat": 1
+    },
+    {
+      "id": "v10",
+      "kind": "verse",
+      "n": 10,
+      "deva": [
+        "देहि सौभाग्यमारोग्यं देहि मे परमं सुखम् ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ १० ॥"
+      ],
+      "iast": [
+        "dehi saubhāgyam ārogyaṃ dehi me paramaṃ sukham ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 10 ॥"
+      ],
+      "meaning": "Grant auspiciousness, sound health, and supreme contentment; bestow grace, victory, honor, and overcome all inner obstacles.",
+      "repeat": 1
+    },
+    {
+      "id": "v11",
+      "kind": "verse",
+      "n": 11,
+      "deva": [
+        "विधेहि देवि कल्याणं विधेहि परमां श्रियम् ।",
+        "रूपं देहि जयं देहि यशो देहि द्विषो जहि ॥ ११ ॥"
+      ],
+      "iast": [
+        "vidhehi devi kalyāṇaṃ vidhehi paramāṃ śriyam ।",
+        "rūpaṃ dehi jayaṃ dehi yaśo dehi dviṣo jahi ॥ 11 ॥"
+      ],
+      "meaning": "Ordain our highest well-being and spiritual prosperity, O Goddess; bestow grace, victory, honor, and protect our path.",
+      "repeat": 1
+    },
+    {
+      "id": "v12",
+      "kind": "phalashruti",
+      "n": 12,
+      "deva": [
+        "इदं स्तोत्रं पठित्वा तु महास्तोत्रं पठेन्नरः ।",
+        "स तु सप्तशतीसङ्ख्यावरमाप्नोति सम्पदा ॥ १२ ॥"
+      ],
+      "iast": [
+        "idaṃ stotraṃ paṭhitvā tu mahāstotraṃ paṭhen naraḥ ।",
+        "sa tu saptaśatīsaṅkhyāvaram āpnoti sampadā ॥ 12 ॥"
+      ],
+      "meaning": "One who recites this Argala hymn before the great Devi Mahatmyam receives the full blessing and spiritual richness of the Saptashati.",
+      "repeat": 1
+    }
+  ]
+}

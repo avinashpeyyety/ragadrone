@@ -1,0 +1,166 @@
+{
+  "schema": "ragadrone-chant-v1",
+  "id": "aditya-hridayam",
+  "title": {
+    "deva": "आदित्यहृदयम्",
+    "iast": "Āditya Hṛdayam",
+    "en": "Aditya Hridayam"
+  },
+  "group": "sahasranamas",
+  "groups": ["sahasranamas"],
+  "attributedTo": "Sage Agastya (Valmiki Ramayana · Yuddha Kanda)",
+  "source": "Traditional Valmiki Ramayana hymn (opening & core solar verses, public domain)",
+  "proofread": false,
+  "sections": [
+    {
+      "id": "v1",
+      "kind": "verse",
+      "n": 1,
+      "deva": [
+        "ततो युद्धपरिश्रान्तं समरे चिन्तया स्थितम् ।",
+        "रावणं चाग्रतो दृष्ट्वा युद्धाय समुपस्थितम् ॥ १ ॥"
+      ],
+      "iast": [
+        "tato yuddhapariśrāntaṃ samare cintayā sthitam ।",
+        "rāvaṇaṃ cāgrato dṛṣṭvā yuddhāya samupasthitam ॥ 1 ॥"
+      ],
+      "meaning": "Seeing Sri Rama fatigued in battle and deep in thought as Ravana stood ready before him, Sage Agastya drew near.",
+      "repeat": 1
+    },
+    {
+      "id": "v2",
+      "kind": "verse",
+      "n": 2,
+      "deva": [
+        "राम राम महाबाहो शृणु गुह्यं सनातनम् ।",
+        "येन सर्वानरीन्वत्स समरे विजयिष्यसि ॥ २ ॥"
+      ],
+      "iast": [
+        "rāma rāma mahābāho śṛṇu guhyaṃ sanātanam ।",
+        "yena sarvān arīn vatsa samare vijayiṣyasi ॥ 2 ॥"
+      ],
+      "meaning": "O mighty-armed Rama, hear this ancient secret hymn by which you shall overcome every adversary in the field.",
+      "repeat": 1
+    },
+    {
+      "id": "v3",
+      "kind": "verse",
+      "n": 3,
+      "deva": [
+        "आदित्यहृदयं पुण्यं सर्वशत्रुविनाशनम् ।",
+        "जयावहं जपेन्नित्यमक्षयं परमं शिवम् ॥ ३ ॥"
+      ],
+      "iast": [
+        "ādityahṛdayaṃ puṇyaṃ sarvaśatruvināśanam ।",
+        "jayāvahaṃ japen nityam akṣayaṃ paramaṃ śivam ॥ 3 ॥"
+      ],
+      "meaning": "This sacred Aditya Hridayam dispels all foes, brings unfailing victory, and is eternally auspicious when recited with devotion.",
+      "repeat": 1
+    },
+    {
+      "id": "v4",
+      "kind": "verse",
+      "n": 4,
+      "deva": [
+        "सर्वमङ्गलमाङ्गल्यं सर्वपापप्रणाशनम् ।",
+        "चिन्ताशोकप्रशमनमायुर्वर्धनमुत्तमम् ॥ ४ ॥"
+      ],
+      "iast": [
+        "sarvamaṅgalamāṅgalyaṃ sarvapāpapraṇāśanam ।",
+        "cintāśokapraśamanam āyurvardhanam uttamam ॥ 4 ॥"
+      ],
+      "meaning": "Most auspicious of blessings, cleanser of faults, calmer of anxiety and grief, and supreme strengthener of vitality.",
+      "repeat": 1
+    },
+    {
+      "id": "v5",
+      "kind": "verse",
+      "n": 5,
+      "deva": [
+        "रश्मिमन्तं समुद्यन्तं देवासुरनमस्कृतम् ।",
+        "पूजयस्व विवस्वन्तं भास्करं भुवनेश्वरम् ॥ ५ ॥"
+      ],
+      "iast": [
+        "raśmimantaṃ samudyantaṃ devāsuranamaskṛtam ।",
+        "pūjayasva vivasvantaṃ bhāskaraṃ bhuvaneśvaram ॥ 5 ॥"
+      ],
+      "meaning": "Revere the rising, ray-crowned Sun—Vivasvan, maker of light and sovereign of the worlds, honored by gods and titans alike.",
+      "repeat": 1
+    },
+    {
+      "id": "v6",
+      "kind": "verse",
+      "n": 6,
+      "deva": [
+        "सर्वदेवात्मको ह्येष तेजस्वी रश्मिभावनः ।",
+        "एष देवासुरगणाँल्लोकान्पाति गभस्तिभिः ॥ ६ ॥"
+      ],
+      "iast": [
+        "sarvadevātmako hyeṣa tejasvī raśmibhāvanaḥ ।",
+        "eṣa devāsuragaṇāṃl lokān pāti gabhastibhiḥ ॥ 6 ॥"
+      ],
+      "meaning": "Embodying all cosmic powers, this radiant Sun sustains and protects all realms with his luminous rays.",
+      "repeat": 1
+    },
+    {
+      "id": "v7",
+      "kind": "verse",
+      "n": 7,
+      "deva": [
+        "आदित्यः सविता सूर्यः खगः पूषा गभस्तिमान् ।",
+        "सुवर्णसदृशो भानुर्हिरण्यरेता दिवाकरः ॥ ७ ॥"
+      ],
+      "iast": [
+        "ādityaḥ savitā sūryaḥ khagaḥ pūṣā gabhastimān ।",
+        "suvarṇasadṛśo bhānur hiraṇyaretā divākaraḥ ॥ 7 ॥"
+      ],
+      "meaning": "Aditya, Savitr, Surya, Sky-traveler, Nourisher, Ray-wielder, Golden-hued, Luminous, and Maker of the day.",
+      "repeat": 1
+    },
+    {
+      "id": "v8",
+      "kind": "verse",
+      "n": 8,
+      "deva": [
+        "नमः पूर्वाय गिरये पश्चिमायाद्रये नमः ।",
+        "ज्योतिर्गणानां पतये दिनाधिपतये नमः ॥ ८ ॥"
+      ],
+      "iast": [
+        "namaḥ pūrvāya giraye paścimāyādraye namaḥ ।",
+        "jyotirgaṇānāṃ pataye dinādhipataye namaḥ ॥ 8 ॥"
+      ],
+      "meaning": "Salutations to the eastern peak of dawn and the western peak of dusk; salutations to the Lord of all celestial lights and ruler of the day.",
+      "repeat": 1
+    },
+    {
+      "id": "v9",
+      "kind": "verse",
+      "n": 9,
+      "deva": [
+        "जयाय जयभद्राय हर्यश्वाय नमो नमः ।",
+        "नमो नमः सहस्रांशो आदित्याय नमो नमः ॥ ९ ॥"
+      ],
+      "iast": [
+        "jayāya jayabhadrāya haryaśvāya namo namaḥ ।",
+        "namo namaḥ sahasrāṃśo ādityāya namo namaḥ ॥ 9 ॥"
+      ],
+      "meaning": "Repeated salutations to the giver of noble victory, driver of golden steeds, thousand-rayed Aditya.",
+      "repeat": 1
+    },
+    {
+      "id": "v10",
+      "kind": "phalashruti",
+      "n": 10,
+      "deva": [
+        "एतच्छ्रुत्वा महातेजा नष्टशोकोऽभवत्तदा ।",
+        "धारयामास सुप्रीतो राघवः प्रयतात्मवान् ॥ १० ॥"
+      ],
+      "iast": [
+        "etac chrutvā mahātejā naṣṭaśoko'bhavat tadā ।",
+        "dhārayām āsa suprīto rāghavaḥ prayatātmavān ॥ 10 ॥"
+      ],
+      "meaning": "Hearing this hymn, radiant Rama's weariness vanished; composed and uplifted, he held the solar prayer firmly within his heart.",
+      "repeat": 1
+    }
+  ]
+}

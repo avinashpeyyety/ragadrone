@@ -1,15 +1,20 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-python3 _extract_to_files.py
-cp index.html docs/index.html
-if python3 _mcp_push_extracted.py 2>/dev/null || python3 deploy-to-github.py; then
-  echo "Deployed via GitHub API."
-else
-  git add index.html docs/index.html deploy-to-github.py DEPLOY_NOW.command
-  git commit -m "fix: restore full app for GitHub Pages" || true
-  git push origin main
-  echo "Deployed via git push."
-fi
-echo "Done. Open https://avinashpeyyety.github.io/ragadrone/ (hard refresh: Cmd+Shift+R)"
-read -n 1 -s -r -p "Press any key to close..."
+
+echo "Syncing site files into docs/..."
+mkdir -p docs
+for f in index.html styles.css shell.css audio-bus.js shell.js ragas.js tapestry.js app.js physical-models.js MUSIC.md; do
+  if [ -f "$f" ]; then cp "$f" "docs/$f"; fi
+done
+for d in classical chants; do
+  if [ -d "$d" ]; then
+    rm -rf "docs/$d"
+    cp -R "$d" "docs/$d"
+  fi
+done
+
+echo "Done syncing docs/."
+echo "GitHub Pages deploys automatically via .github/workflows/deploy-pages.yml on push to main:"
+echo "  git status && git add -A && git commit -m \"...\" && git push origin main"
+echo "Live URL: https://avinashpeyyety.github.io/ragadrone/"

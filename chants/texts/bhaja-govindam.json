@@ -1,0 +1,196 @@
+{
+  "schema": "ragadrone-chant-v1",
+  "id": "bhaja-govindam",
+  "title": {
+    "deva": "भज गोविन्दम् (मोहमुद्गरः)",
+    "iast": "Bhaja Govindam (Mohamudgaraḥ)",
+    "en": "Bhaja Govindam"
+  },
+  "group": "adi-shankaracharya",
+  "groups": ["adi-shankaracharya"],
+  "attributedTo": "Adi Shankaracharya",
+  "source": "Traditional Sanskrit stotra (Dvadashamanjarika core, public domain)",
+  "proofread": false,
+  "sections": [
+    {
+      "id": "refrain",
+      "kind": "refrain",
+      "n": 1,
+      "deva": [
+        "भज गोविन्दं भज गोविन्दं गोविन्दं भज मूढमते ।",
+        "सम्प्राप्ते सन्निहिते काले नहि नहि रक्षति डुकृञ्करणे ॥ १ ॥"
+      ],
+      "iast": [
+        "bhaja govindaṃ bhaja govindaṃ govindaṃ bhaja mūḍhamate ।",
+        "samprāpte sannihite kāle nahi nahi rakṣati ḍukṛñkaraṇe ॥ 1 ॥"
+      ],
+      "meaning": "Seek Govinda, O distracted mind; when the final hour arrives, memorizing rules of grammar cannot save you.",
+      "repeat": 1
+    },
+    {
+      "id": "v2",
+      "kind": "verse",
+      "n": 2,
+      "deva": [
+        "मूढ जहीहि धनागमतृष्णां कुरु सद्बुद्धिं मनसि वितृष्णाम् ।",
+        "यल्लभसे निजकर्मोपात्तं वित्तं तेन विनोदय चित्तम् ॥ २ ॥"
+      ],
+      "iast": [
+        "mūḍha jahīhi dhanāgamatṛṣṇāṃ kuru sadbuddhiṃ manasi vitṛṣṇām ।",
+        "yal labhase nijakarmopāttaṃ vittaṃ tena vinodaya cittam ॥ 2 ॥"
+      ],
+      "meaning": "Let go of the thirst to hoard wealth; cultivate clarity and contentment with whatever honest effort brings.",
+      "repeat": 1
+    },
+    {
+      "id": "v3",
+      "kind": "verse",
+      "n": 3,
+      "deva": [
+        "नलिनीदलगतजलमतितरलं तद्वज्जीवितमतिशयचपलम् ।",
+        "विद्धि व्याध्यभिमानग्रस्तं लोकं शोकहतं च समस्तम् ॥ ३ ॥"
+      ],
+      "iast": [
+        "nalinīdalagatajalam atitaralaṃ tadvaj jīvitam atiśayacapalam ।",
+        "viddhi vyādhyabhimānagrastaṃ lokaṃ śokahataṃ ca samastam ॥ 3 ॥"
+      ],
+      "meaning": "Life is as trembling and brief as a water drop on a lotus leaf; see clearly how worldly pride and sorrow pass away.",
+      "repeat": 1
+    },
+    {
+      "id": "v4",
+      "kind": "verse",
+      "n": 4,
+      "deva": [
+        "यावद्वित्तोपार्जनसक्तस्तावन्निजपरिवारो रक्तः ।",
+        "पश्चाज्जीवति जर्जरदेहे वार्तां कोऽपि न पृच्छति गेहे ॥ ४ ॥"
+      ],
+      "iast": [
+        "yāvad vittopārjanasaktas tāvan nijaparivāro raktaḥ ।",
+        "paścāj jīvati jarjaradehe vārtāṃ ko'pi na pṛcchati gehe ॥ 4 ॥"
+      ],
+      "meaning": "While one can earn, dependents gather warmly; when the body grows frail, worldly affection fades.",
+      "repeat": 1
+    },
+    {
+      "id": "v5",
+      "kind": "verse",
+      "n": 5,
+      "deva": [
+        "बालस्तावत्क्रीडासक्तस्तरुणस्तावत्तरुणीसक्तः ।",
+        "वृद्धस्तावच्चिन्तासक्तः परे ब्रह्मणि कोऽपि न सक्तः ॥ ५ ॥"
+      ],
+      "iast": [
+        "bālas tāvat krīḍāsaktas taruṇas tāvat taruṇīsaktaḥ ।",
+        "vṛddhas tāvac cintāsaktaḥ pare brahmaṇi ko'pi na saktaḥ ॥ 5 ॥"
+      ],
+      "meaning": "Childhood is lost in play, youth in longing, and old age in worry—rarely does the mind turn toward the supreme truth.",
+      "repeat": 1
+    },
+    {
+      "id": "v6",
+      "kind": "verse",
+      "n": 6,
+      "deva": [
+        "का ते कान्ता कस्ते पुत्रः संसारोऽयमतीव विचित्रः ।",
+        "कस्य त्वं कः कुत आयातः तत्त्वं चिन्तय तदिह भ्रातः ॥ ६ ॥"
+      ],
+      "iast": [
+        "kā te kāntā kas te putraḥ saṃsāro'yam atīva vicitraḥ ।",
+        "kasya tvaṃ kaḥ kuta āyātaḥ tattvaṃ cintaya tad iha bhrātaḥ ॥ 6 ॥"
+      ],
+      "meaning": "Who is truly yours in this wondrous passing world? Ask quietly who you are and whence you have come.",
+      "repeat": 1
+    },
+    {
+      "id": "v7",
+      "kind": "verse",
+      "n": 7,
+      "deva": [
+        "सत्सङ्गत्वे निस्सङ्गत्वं निस्सङ्गत्वे निर्मोहत्वम् ।",
+        "निर्मोहत्वे निश्चलतत्त्वं निश्चलतत्त्वे जीवन्मुक्तिः ॥ ७ ॥"
+      ],
+      "iast": [
+        "satsaṅgatve nissaṅgatvaṃ nissaṅgatve nirmohatvam ।",
+        "nirmohatve niścalatattvaṃ niścalatattve jīvanmuktiḥ ॥ 7 ॥"
+      ],
+      "meaning": "From the company of the wise arises non-attachment; from non-attachment, freedom from delusion; from that, steady clarity and liberation while living.",
+      "repeat": 1
+    },
+    {
+      "id": "v8",
+      "kind": "verse",
+      "n": 8,
+      "deva": [
+        "मा कुरु धनजनयौवनगर्वं हरति निमेषात्कालः सर्वम् ।",
+        "मायामयमिदमखिलं हित्वा ब्रह्मपदं त्वं प्रविश विदित्वा ॥ ८ ॥"
+      ],
+      "iast": [
+        "mā kuru dhanajanayauvanagarvaṃ harati nimeṣāt kālaḥ sarvam ।",
+        "māyāmayam idam akhilaṃ hitvā brahmapadaṃ tvaṃ praviśa viditvā ॥ 8 ॥"
+      ],
+      "meaning": "Take no pride in wealth, youth, or following, for time takes all in an instant; see through illusion and rest in Brahman.",
+      "repeat": 1
+    },
+    {
+      "id": "v9",
+      "kind": "verse",
+      "n": 9,
+      "deva": [
+        "दिनयामिन्यौ सायं प्रातः शिशिरवसन्तौ पुनरायातः ।",
+        "कालः क्रीडति गच्छत्यायुस्तदपि न मुञ्चत्याशावायुः ॥ ९ ॥"
+      ],
+      "iast": [
+        "dinayāminyau sāyaṃ prātaḥ śiśiravasantau punar āyātaḥ ।",
+        "kālaḥ krīḍati gacchaty āyus tad api na muñcaty āśāvāyuḥ ॥ 9 ॥"
+      ],
+      "meaning": "Day and night, winter and spring revolve endlessly; life slips away as time plays on, yet restless desire lingers.",
+      "repeat": 1
+    },
+    {
+      "id": "v10",
+      "kind": "verse",
+      "n": 10,
+      "deva": [
+        "पुनरपि जननं पुनरपि मरणं पुनरपि जननीजठरे शयनम् ।",
+        "इह संसारे बहुदुस्तारे कृपयाऽपारे पाहि मुरारे ॥ १० ॥"
+      ],
+      "iast": [
+        "punar api jananaṃ punar api maraṇaṃ punar api jananījaṭhare śayanam ।",
+        "iha saṃsāre bahudustāre kṛpayā'pāre pāhi murāre ॥ 10 ॥"
+      ],
+      "meaning": "Birth again, death again, dwelling again in the womb—carry us by your grace across this vast, hard-to-cross ocean of becoming.",
+      "repeat": 1
+    },
+    {
+      "id": "v11",
+      "kind": "verse",
+      "n": 11,
+      "deva": [
+        "गेयं गीतानामसहस्रं ध्येयं श्रीपतिरूपमजस्रम् ।",
+        "नेयं सज्जनसङ्गे चित्तं देयं दीनजनाय च वित्तम् ॥ ११ ॥"
+      ],
+      "iast": [
+        "geyaṃ gītānāmasahasraṃ dhyeyaṃ śrīpatirūpam ajasram ।",
+        "neyaṃ sajjanasaṅge cittaṃ deyaṃ dīnajanāya ca vittam ॥ 11 ॥"
+      ],
+      "meaning": "Sing the Gita and the Thousand Names, meditate steadily on the Lord, keep the company of the noble, and share wealth with those in need.",
+      "repeat": 1
+    },
+    {
+      "id": "v12",
+      "kind": "verse",
+      "n": 12,
+      "deva": [
+        "गुरुचरणाम्बुजनिर्भरभक्तः संसारादचिराद्भव मुक्तः ।",
+        "सेन्द्रियमानसनियमादेवं द्रक्ष्यसि निजहृदयस्थं देवम् ॥ १२ ॥"
+      ],
+      "iast": [
+        "gurucaraṇāmbujanirbharabhaktaḥ saṃsārād acirād bhava muktaḥ ।",
+        "sendriyamānasaniyamād evaṃ drakṣyasi nijahṛdayasthaṃ devam ॥ 12 ॥"
+      ],
+      "meaning": "With wholehearted devotion to the teacher's wisdom and calm mastery of senses and mind, behold the divine dwelling within your own heart.",
+      "repeat": 1
+    }
+  ]
+}

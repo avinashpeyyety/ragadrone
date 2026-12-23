@@ -1,0 +1,178 @@
+{
+  "schema": "ragadrone-chant-v1",
+  "id": "hanuman-chalisa",
+  "title": {
+    "deva": "श्रीहनुमानचालीसा",
+    "iast": "Śrī Hanumān Cālīsā",
+    "en": "Hanuman Chalisa"
+  },
+  "group": "sahasranamas",
+  "groups": ["sahasranamas"],
+  "attributedTo": "Goswami Tulsidas (16th c. CE)",
+  "source": "Traditional Awadhi devotional hymn — opening Doha, key Chaupais & closing Doha (public domain)",
+  "proofread": false,
+  "sections": [
+    {
+      "id": "doha-1",
+      "kind": "dhyanam",
+      "n": 1,
+      "deva": [
+        "श्रीगुरु चरन सरोज रज निज मनु मुकुरु सुधारि ।",
+        "बरनउँ रघुबर बिमल जसु जो दायकु फल चारि ॥"
+      ],
+      "iast": [
+        "śrīguru carana saroja raja nija manu mukuru sudhāri ।",
+        "baranaũ raghubara bimala jasu jo dāyaku phala cāri ॥"
+      ],
+      "meaning": "Cleansing the mirror of my mind with the dust of the Guru's lotus feet, I sing the spotless glory of Sri Rama, bestower of life's four noble aims.",
+      "repeat": 1
+    },
+    {
+      "id": "doha-2",
+      "kind": "dhyanam",
+      "n": 2,
+      "deva": [
+        "बुद्धिहीन तनु जानिके सुमिरौं पवनकुमार ।",
+        "बल बुधि बिद्या देहु मोहिं हरहु कलेस बिकार ॥"
+      ],
+      "iast": [
+        "buddhihīna tanu jānike sumiraũ pavanakumāra ।",
+        "bala budhi bidyā dehu mohĩ harahu kalesa bikāra ॥"
+      ],
+      "meaning": "Knowing my limited understanding, I remember you, Son of the Wind; grant me strength, clarity, and wisdom, and remove my afflictions.",
+      "repeat": 1
+    },
+    {
+      "id": "c1",
+      "kind": "verse",
+      "n": 3,
+      "deva": [
+        "जय हनुमान ज्ञान गुन सागर । जय कपीस तिहुँ लोक उजागर ॥ १ ॥"
+      ],
+      "iast": [
+        "jaya hanumāna jñāna guna sāgara । jaya kapīsa tihũ loka ujāgara ॥ 1 ॥"
+      ],
+      "meaning": "Victory to Hanuman, ocean of wisdom and virtue; victory to the radiant guardian known across the three worlds.",
+      "repeat": 1
+    },
+    {
+      "id": "c2",
+      "kind": "verse",
+      "n": 4,
+      "deva": [
+        "राम दूत अतुलित बल धामा । अंजनिपुत्र पवनसुत नामा ॥ २ ॥"
+      ],
+      "iast": [
+        "rāma dūta atulita bala dhāmā । añjaniputra pavanasuta nāmā ॥ 2 ॥"
+      ],
+      "meaning": "Messenger of Sri Rama, abode of matchless strength, beloved son of Anjani and the Wind.",
+      "repeat": 1
+    },
+    {
+      "id": "c3",
+      "kind": "verse",
+      "n": 5,
+      "deva": [
+        "महाबीर बिक्रम बजरंगी । कुमति निवार सुमति के संगी ॥ ३ ॥"
+      ],
+      "iast": [
+        "mahābīra bikrama bajaraṅgī । kumati nivāra sumati ke saṅgī ॥ 3 ॥"
+      ],
+      "meaning": "Great hero of diamond-like resolve, dispeller of confusion and constant companion of clear wisdom.",
+      "repeat": 1
+    },
+    {
+      "id": "c4",
+      "kind": "verse",
+      "n": 6,
+      "deva": [
+        "बिद्यावान गुनी अति चातुर । राम काज करिबे को आतुर ॥ ७ ॥"
+      ],
+      "iast": [
+        "bidyāvāna gunī ati cātura । rāma kāja karibe ko ātura ॥ 7 ॥"
+      ],
+      "meaning": "Learned, virtuous, and discerning, ever eager to serve the noble work of Sri Rama.",
+      "repeat": 1
+    },
+    {
+      "id": "c5",
+      "kind": "verse",
+      "n": 7,
+      "deva": [
+        "प्रभु चरित्र सुनिबे को रसिया । राम लखन सीता मन बसिया ॥ ८ ॥"
+      ],
+      "iast": [
+        "prabhu caritra sunibe ko rasiyā । rāma lakhana sītā mana basiyā ॥ 8 ॥"
+      ],
+      "meaning": "Delighting in hearing the Lord's deeds, holding Rama, Lakshmana, and Sita forever within your heart.",
+      "repeat": 1
+    },
+    {
+      "id": "c6",
+      "kind": "verse",
+      "n": 8,
+      "deva": [
+        "भूत पिसाच निकट नहिं आवै । महाबीर जब नाम सुनावै ॥ २४ ॥"
+      ],
+      "iast": [
+        "bhūta pisāca nikaṭa nahĩ āvai । mahābīra jaba nāma sunāvai ॥ 24 ॥"
+      ],
+      "meaning": "Dark fears and troubling shadows dare not come near when the name of the great hero Hanuman is remembered.",
+      "repeat": 1
+    },
+    {
+      "id": "c7",
+      "kind": "verse",
+      "n": 9,
+      "deva": [
+        "नासै रोग हरै सब पीरा । जपत निरंतर हनुमत बीरा ॥ २५ ॥"
+      ],
+      "iast": [
+        "nāsai roga harai saba pīrā । japata nirantara hanumata bīrā ॥ 25 ॥"
+      ],
+      "meaning": "Illness subsides and pain eases for one who steadily remembers valiant Hanuman.",
+      "repeat": 1
+    },
+    {
+      "id": "c8",
+      "kind": "verse",
+      "n": 10,
+      "deva": [
+        "संकट तें हनुमान छुड़ावै । मन क्रम बचन ध्यान जो लावै ॥ २६ ॥"
+      ],
+      "iast": [
+        "saṅkaṭa tẽ hanumāna chuṛāvai । mana krama bacana dhyāna jo lāvai ॥ 26 ॥"
+      ],
+      "meaning": "Hanuman lifts out of hardship all who contemplate him with sincerity in thought, word, and deed.",
+      "repeat": 1
+    },
+    {
+      "id": "c9",
+      "kind": "verse",
+      "n": 11,
+      "deva": [
+        "अष्ट सिद्धि नौ निधि के दाता । अस बर दीन जानकी माता ॥ ३१ ॥"
+      ],
+      "iast": [
+        "aṣṭa siddhi nau nidhi ke dātā । asa bara dīna jānakī mātā ॥ 31 ॥"
+      ],
+      "meaning": "Bestower of the eight spiritual powers and nine treasures—such was the blessing granted by Mother Sita.",
+      "repeat": 1
+    },
+    {
+      "id": "doha-end",
+      "kind": "phalashruti",
+      "n": 12,
+      "deva": [
+        "पवनतनय संकट हरन मंगल मूरति रूप ।",
+        "राम लखन सीता सहित हृदय बसहु सुर भूप ॥"
+      ],
+      "iast": [
+        "pavanatanaya saṅkaṭa harana maṅgala mūrati rūpa ।",
+        "rāma lakhana sītā sahita hṛdaya basahu sura bhūpa ॥"
+      ],
+      "meaning": "O Son of the Wind, remover of distress and embodiment of auspiciousness, dwell in our hearts together with Rama, Lakshmana, and Sita.",
+      "repeat": 1
+    }
+  ]
+}
